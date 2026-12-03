@@ -24,7 +24,8 @@ Route::prefix('v1/auth')->group(function () {
     });
 
     // Guest routes
-    Route::middleware('guest')->group(function () {
+    // Route::middleware('guest')->group(function () {
+    Route::group([], function () {
 
         Route::post('/register', [AuthController::class, 'register'])
             ->middleware('throttle:5,1');

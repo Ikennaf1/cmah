@@ -23,6 +23,8 @@ foreach ($routes as $route) {
     if (str_contains($route->uri, 'api/')) {
         $methods = [];
         foreach ($route->methods() as $method) {
+            if (strtolower($method) == 'head') continue;
+            
             $methods[strtolower($method)] = [
                 "responses" => [
                     "200" => ["description" => "OK"]
@@ -30,7 +32,7 @@ foreach ($routes as $route) {
             ];
         }
         
-        $paths[$route->uri] = $methods;
+        $paths['/'.$route->uri] = $methods;
     }
 }
 

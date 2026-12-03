@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Http\Controllers\Api\V1;
@@ -266,15 +265,18 @@ class AuthController extends Controller
         $status = Password::sendResetLink(
             $request->only('email')
         );
-
-        if ($status === Password::RESET_LINK_SENT) {
+        
+        if (in_array($status, [
+            Password::RESET_LINK_SENT,
+            Password::INVALID_USER,
+        ])) {
             return $this->response(
                 'If the account exists, a password reset link has been sent.'
             );
         }
-
+        
         return $this->response(
-            'Unable to send password reset link.',
+            'Unable to process your request. Please try again later.',
             null,
             422
         );
