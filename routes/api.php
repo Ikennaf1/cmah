@@ -72,3 +72,5 @@ Route::prefix('v1/auth')->group(function () {
 
 });
 
+
+require __DIR__.'/fhir_r4_patient.php';

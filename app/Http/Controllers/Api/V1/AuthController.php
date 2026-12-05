@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
@@ -39,7 +40,27 @@ class AuthController extends Controller
     | Register
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/register',
+        summary: 'Register a user',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserCreate'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'User created successfully',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserCreate'
+                )
+            )
+        ]
+    )]
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -78,7 +99,27 @@ class AuthController extends Controller
     | Login
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/login',
+        summary: 'Login a user',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserLoginRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User logged in successfully',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserLoginRequest'
+                )
+            )
+        ]
+    )]
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -118,7 +159,27 @@ class AuthController extends Controller
     | Logout Current Device
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/logout',
+        summary: 'Logout a user',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserLogoutRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User logged in successfully',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserLogoutRequest'
+                )
+            )
+        ]
+    )]
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
@@ -131,7 +192,27 @@ class AuthController extends Controller
     | Logout All Devices
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/logout-all',
+        summary: 'Logout user in all devices',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserLogoutAllRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'All user devices logged out successfully',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserLogoutAllRequest'
+                )
+            )
+        ]
+    )]
     public function logoutAll(Request $request)
     {
         $request->user()->tokens()->delete();
@@ -146,7 +227,21 @@ class AuthController extends Controller
     | Authenticated User
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Get(
+        path: '/v1/auth/me',
+        summary: 'User - My profile',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'User information retrieved successfully',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserMeRequest'
+                )
+            )
+        ]
+    )]
     public function me(Request $request)
     {
         return $this->response(
@@ -160,8 +255,27 @@ class AuthController extends Controller
     | Update Profile
     |--------------------------------------------------------------------------
     */
-
-    
+    #[OA\Put(
+        path: '/v1/auth/profile',
+        summary: 'User update profile',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserUpdateRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Profile updated successfully.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserUpdateRequest'
+                )
+            )
+        ]
+    )]
     public function updateProfile(Request $request)
     {
         $user = $request->user();
@@ -202,7 +316,27 @@ class AuthController extends Controller
     | Change Password
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Put(
+        path: '/v1/auth/change-password',
+        summary: 'User change password',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserChangePasswordRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Password changed successfully.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserChangePasswordRequest'
+                )
+            )
+        ]
+    )]
     public function changePassword(Request $request)
     {
         $validated = $request->validate([
@@ -255,7 +389,27 @@ class AuthController extends Controller
     | Forgot Password
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/forgot-password',
+        summary: 'If the account exists, a password reset link has been sent.',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserForgotPasswordRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'If the account exists, a password reset link has been sent.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserForgotPasswordRequest'
+                )
+            )
+        ]
+    )]
     public function forgotPassword(Request $request)
     {
         $request->validate([
@@ -287,7 +441,27 @@ class AuthController extends Controller
     | Reset Password
     |--------------------------------------------------------------------------
     */
-
+    #[OA\Post(
+        path: '/v1/auth/reset-password',
+        summary: 'Password reset successfully. Please log in again.',
+        tags: ['User'],
+        security: [['BearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                ref: '#/components/schemas/UserResetPasswordRequest'
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Password reset successfully. Please log in again.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/UserResetPasswordRequest'
+                )
+            )
+        ]
+    )]
     public function resetPassword(Request $request)
     {
         $validated = $request->validate([

@@ -1,0 +1,1876 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Healthcare API - FHIR R4",
+        "description": "Laravel FHIR R4 Healthcare API",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api",
+            "description": "FHIR R4 API"
+        }
+    ],
+    "paths": {
+        "/fhir/r4/patient": {
+            "get": {
+                "tags": [
+                    "FHIR - Patient"
+                ],
+                "summary": "Search Patients",
+                "description": "Searches for FHIR R4 Patient resources using supported search parameters. Results are returned in a FHIR Bundle.",
+                "operationId": "searchPatients",
+                "parameters": [
+                    {
+                        "name": "_id",
+                        "in": "query",
+                        "description": "Search by Patient logical ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "patient-123"
+                        }
+                    },
+                    {
+                        "name": "identifier",
+                        "in": "query",
+                        "description": "Search by Patient identifier value.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "PAT-000123"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "description": "Search by any part of the Patient name.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "John"
+                        }
+                    },
+                    {
+                        "name": "family",
+                        "in": "query",
+                        "description": "Search by family name.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Doe"
+                        }
+                    },
+                    {
+                        "name": "given",
+                        "in": "query",
+                        "description": "Search by given name.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "John"
+                        }
+                    },
+                    {
+                        "name": "gender",
+                        "in": "query",
+                        "description": "Search by administrative gender.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "male",
+                                "female",
+                                "other",
+                                "unknown"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "birthdate",
+                        "in": "query",
+                        "description": "Search by date of birth.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "1990-05-15"
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "description": "Search by whether the Patient record is active.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "example": true
+                        }
+                    },
+                    {
+                        "name": "email",
+                        "in": "query",
+                        "description": "Search by email address.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "email",
+                            "example": "john@example.com"
+                        }
+                    },
+                    {
+                        "name": "phone",
+                        "in": "query",
+                        "description": "Search by telephone number.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "+2348012345678"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of results to return.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 20,
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_offset",
+                        "in": "query",
+                        "description": "Number of records to skip for pagination. This is a custom parameter, not a standard FHIR search parameter.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 0,
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Patient search completed successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid search parameter or malformed request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "User is not authorized to search Patient resources.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "FHIR - Patient"
+                ],
+                "summary": "Create a Patient",
+                "operationId": "938e76ddb286f40bceae30ff0693fb14",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Patient"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Patient created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/patient/{id}": {
+            "get": {
+                "tags": [
+                    "FHIR - Patient"
+                ],
+                "summary": "Get a Patient",
+                "description": "Returns a FHIR R4 Patient resource identified by its logical ID.",
+                "operationId": "getPatient",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Logical ID of the Patient resource.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "550e8400-e29b-41d4-a716-446655440000"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Patient resource retrieved successfully.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Resource version identifier.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"1\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification date of the resource.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "Fri, 04 Dec 2026 10:30:00 GMT"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Authenticated user is not authorized to access this Patient.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Patient resource not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "FHIR - Patient"
+                ],
+                "summary": "Update a Patient",
+                "description": "Replaces an existing FHIR R4 Patient resource. The Patient logical ID in the URL identifies the resource being updated.",
+                "operationId": "updatePatient",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Logical ID of the Patient resource to update.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "550e8400-e29b-41d4-a716-446655440000"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "Complete FHIR R4 Patient resource. The resourceType must be Patient.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Patient"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Patient resource updated successfully.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Version identifier of the updated resource.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"2\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Date and time the resource was last updated.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "Fri, 04 Dec 2026 11:30:00 GMT"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Patient"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed request or invalid resource structure.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Authenticated user is not authorized to update this Patient.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Patient resource not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Version conflict while updating the Patient resource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "FHIR validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "FHIR - Patient"
+                ],
+                "summary": "Delete a Patient",
+                "description": "Deletes an existing FHIR R4 Patient resource identified by its logical ID.",
+                "operationId": "deletePatient",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Logical ID of the Patient resource to delete.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "550e8400-e29b-41d4-a716-446655440000"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Patient resource deleted successfully. No response body is returned."
+                    },
+                    "200": {
+                        "description": "Patient deletion processed with an OperationOutcome.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Authenticated user is not authorized to delete this Patient.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Patient resource not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Patient cannot be deleted because of a resource conflict.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/metadata": {
+            "get": {
+                "tags": [
+                    "FHIR - Server"
+                ],
+                "summary": "Get FHIR Server Capability Statement",
+                "description": "Returns the FHIR R4 CapabilityStatement describing the capabilities and supported interactions of this FHIR server.",
+                "operationId": "getCapabilityStatement",
+                "responses": {
+                    "200": {
+                        "description": "CapabilityStatement returned successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CapabilityStatement"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/register": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Register a user",
+                "operationId": "58fb87dce972174198f99707c002431d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserCreate"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserCreate"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Login a user",
+                "operationId": "3ff5fdf1e87b064055e72ef143ecc7c5",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User logged in successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserLoginRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Logout a user",
+                "operationId": "5df06d8bf07ab28923f168580a1b2323",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLogoutRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User logged in successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserLogoutRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/logout-all": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Logout user in all devices",
+                "operationId": "cca08d7b5767a6d410a59205677afca4",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLogoutAllRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "All user devices logged out successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserLogoutAllRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "User - My profile",
+                "operationId": "43b10aadfac909e8840e7bd830e76590",
+                "responses": {
+                    "200": {
+                        "description": "User information retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserMeRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/profile": {
+            "put": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "User update profile",
+                "operationId": "00f5e5063b14edc502983c5e3b1b84d8",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserUpdateRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/change-password": {
+            "put": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "User change password",
+                "operationId": "c7cc3283f0d5fbe8d3c8f19dbe00e94e",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserChangePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password changed successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserChangePasswordRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "If the account exists, a password reset link has been sent.",
+                "operationId": "3d6d32165ad93256ca6f350f3aba0cad",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserForgotPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "If the account exists, a password reset link has been sent.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserForgotPasswordRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Password reset successfully. Please log in again.",
+                "operationId": "e49c3833abcf32aecac15194d2d82e03",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserResetPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password reset successfully. Please log in again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResetPasswordRequest"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Bundle": {
+                "required": [
+                    "resourceType",
+                    "type"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "Bundle",
+                        "enum": [
+                            "Bundle"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "example": "bundle-123"
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "searchset",
+                        "enum": [
+                            "document",
+                            "message",
+                            "transaction",
+                            "transaction-response",
+                            "batch",
+                            "batch-response",
+                            "history",
+                            "searchset",
+                            "collection"
+                        ]
+                    },
+                    "total": {
+                        "description": "Total number of matching resources.",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "link": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "relation",
+                                "url"
+                            ],
+                            "properties": {
+                                "relation": {
+                                    "type": "string",
+                                    "example": "self"
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "example": "https://example.com/api/fhir/R4/Patient"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "entry": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "fullUrl": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "example": "https://example.com/api/fhir/R4/Patient/123"
+                                },
+                                "resource": {
+                                    "$ref": "#/components/schemas/Patient"
+                                },
+                                "search": {
+                                    "properties": {
+                                        "mode": {
+                                            "type": "string",
+                                            "example": "match",
+                                            "enum": [
+                                                "match",
+                                                "include",
+                                                "outcome"
+                                            ]
+                                        },
+                                        "score": {
+                                            "type": "number",
+                                            "example": 1
+                                        }
+                                    },
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "CapabilityStatement": {
+                "required": [
+                    "resourceType",
+                    "status",
+                    "date",
+                    "kind",
+                    "fhirVersion",
+                    "format"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "CapabilityStatement",
+                        "enum": [
+                            "CapabilityStatement"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "example": "server-capabilities"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://example.com/fhir/CapabilityStatement"
+                    },
+                    "version": {
+                        "type": "string",
+                        "example": "1.0.0"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "HealthcareFHIRServer"
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Healthcare FHIR R4 Server"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "active",
+                        "enum": [
+                            "draft",
+                            "active",
+                            "retired",
+                            "unknown"
+                        ]
+                    },
+                    "experimental": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-04T10:00:00Z"
+                    },
+                    "publisher": {
+                        "type": "string",
+                        "example": "Healthcare API"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "example": "instance",
+                        "enum": [
+                            "instance",
+                            "capability",
+                            "requirements"
+                        ]
+                    },
+                    "fhirVersion": {
+                        "type": "string",
+                        "example": "4.0.1",
+                        "enum": [
+                            "4.0.1"
+                        ]
+                    },
+                    "format": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "application/fhir+json"
+                        ]
+                    },
+                    "rest": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "mode"
+                            ],
+                            "properties": {
+                                "mode": {
+                                    "type": "string",
+                                    "example": "server",
+                                    "enum": [
+                                        "client",
+                                        "server"
+                                    ]
+                                },
+                                "documentation": {
+                                    "type": "string"
+                                },
+                                "security": {
+                                    "properties": {
+                                        "cors": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "service": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CodeableConcept"
+                                            }
+                                        },
+                                        "description": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object",
+                                    "additionalProperties": true
+                                },
+                                "resource": {
+                                    "type": "array",
+                                    "items": {
+                                        "required": [
+                                            "type"
+                                        ],
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "example": "Patient"
+                                            },
+                                            "profile": {
+                                                "type": "string",
+                                                "format": "uri"
+                                            },
+                                            "interaction": {
+                                                "type": "array",
+                                                "items": {
+                                                    "required": [
+                                                        "code"
+                                                    ],
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "read",
+                                                                "vread",
+                                                                "update",
+                                                                "patch",
+                                                                "delete",
+                                                                "history-instance",
+                                                                "history-type",
+                                                                "create",
+                                                                "search-type"
+                                                            ]
+                                                        },
+                                                        "documentation": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "additionalProperties": true
+                                                }
+                                            },
+                                            "versioning": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "no-version",
+                                                    "versioned",
+                                                    "versioned-update"
+                                                ]
+                                            },
+                                            "readHistory": {
+                                                "type": "boolean"
+                                            },
+                                            "updateCreate": {
+                                                "type": "boolean"
+                                            },
+                                            "conditionalCreate": {
+                                                "type": "boolean"
+                                            },
+                                            "searchParam": {
+                                                "type": "array",
+                                                "items": {
+                                                    "required": [
+                                                        "name",
+                                                        "type"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "type": {
+                                                            "type": "string"
+                                                        },
+                                                        "documentation": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "additionalProperties": true
+                                                }
+                                            }
+                                        },
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                },
+                                "interaction": {
+                                    "type": "array",
+                                    "items": {
+                                        "required": [
+                                            "code"
+                                        ],
+                                        "properties": {
+                                            "code": {
+                                                "type": "string",
+                                                "example": "search-system"
+                                            },
+                                            "documentation": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "CodeableConcept": {
+                "properties": {
+                    "coding": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Coding"
+                        }
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "Invalid patient information"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Coding": {
+                "properties": {
+                    "system": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "display": {
+                        "type": "string"
+                    },
+                    "userSelected": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "ContactPoint": {
+                "properties": {
+                    "system": {
+                        "type": "string",
+                        "enum": [
+                            "phone",
+                            "fax",
+                            "email",
+                            "pager",
+                            "url",
+                            "sms",
+                            "other"
+                        ]
+                    },
+                    "value": {
+                        "type": "string",
+                        "example": "+2348012345678"
+                    },
+                    "use": {
+                        "type": "string",
+                        "enum": [
+                            "home",
+                            "work",
+                            "temp",
+                            "old",
+                            "mobile"
+                        ]
+                    },
+                    "rank": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "HumanName": {
+                "properties": {
+                    "use": {
+                        "type": "string",
+                        "example": "official"
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "John Michael Doe"
+                    },
+                    "family": {
+                        "type": "string",
+                        "example": "Doe"
+                    },
+                    "given": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "John",
+                            "Michael"
+                        ]
+                    },
+                    "prefix": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "Mr"
+                        ]
+                    },
+                    "suffix": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Identifier": {
+                "description": "FHIR R4 Identifier",
+                "properties": {
+                    "use": {
+                        "type": "string",
+                        "enum": [
+                            "usual",
+                            "official",
+                            "temp",
+                            "secondary",
+                            "old"
+                        ]
+                    },
+                    "system": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://hospital.example.com/patient-ids"
+                    },
+                    "value": {
+                        "type": "string",
+                        "example": "PAT-000123"
+                    },
+                    "assigner": {
+                        "$ref": "#/components/schemas/Reference"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Meta": {
+                "properties": {
+                    "versionId": {
+                        "type": "string",
+                        "example": "1"
+                    },
+                    "lastUpdated": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-04T10:30:00Z"
+                    },
+                    "profile": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uri"
+                        }
+                    },
+                    "security": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Coding"
+                        }
+                    },
+                    "tag": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Coding"
+                        }
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "OperationOutcome": {
+                "description": "FHIR R4 OperationOutcome resource. Contains information about errors, warnings, and informational messages generated during an API operation.",
+                "required": [
+                    "resourceType",
+                    "issue"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "OperationOutcome",
+                        "enum": [
+                            "OperationOutcome"
+                        ]
+                    },
+                    "id": {
+                        "description": "Logical ID of the resource.",
+                        "type": "string",
+                        "example": "outcome-123"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/Meta"
+                    },
+                    "issue": {
+                        "description": "An error, warning, or information message.",
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "severity",
+                                "code"
+                            ],
+                            "properties": {
+                                "severity": {
+                                    "description": "Severity of the issue.",
+                                    "type": "string",
+                                    "example": "error",
+                                    "enum": [
+                                        "fatal",
+                                        "error",
+                                        "warning",
+                                        "information"
+                                    ]
+                                },
+                                "code": {
+                                    "description": "FHIR IssueType code.",
+                                    "type": "string",
+                                    "example": "invalid",
+                                    "enum": [
+                                        "invalid",
+                                        "structure",
+                                        "required",
+                                        "value",
+                                        "invariant",
+                                        "security",
+                                        "login",
+                                        "unknown",
+                                        "expired",
+                                        "forbidden",
+                                        "suppressed",
+                                        "processing",
+                                        "not-supported",
+                                        "duplicate",
+                                        "multiple-matches",
+                                        "not-found",
+                                        "deleted",
+                                        "too-long",
+                                        "code-invalid",
+                                        "extension",
+                                        "too-costly",
+                                        "business-rule",
+                                        "conflict",
+                                        "transient",
+                                        "lock-error",
+                                        "no-store",
+                                        "exception",
+                                        "timeout",
+                                        "incomplete",
+                                        "throttled",
+                                        "informational"
+                                    ]
+                                },
+                                "details": {
+                                    "$ref": "#/components/schemas/CodeableConcept"
+                                },
+                                "diagnostics": {
+                                    "description": "Additional diagnostic information.",
+                                    "type": "string",
+                                    "example": "Patient birthDate must be a valid date."
+                                },
+                                "location": {
+                                    "description": "Deprecated location paths identifying the issue.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "example": [
+                                        "Patient.birthDate"
+                                    ]
+                                },
+                                "expression": {
+                                    "description": "FHIRPath expressions identifying the elements associated with the issue.",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "example": [
+                                        "Patient.birthDate"
+                                    ]
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        "minItems": 1
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Patient": {
+                "required": [
+                    "resourceType"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "Patient",
+                        "enum": [
+                            "Patient"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "example": "patient-123"
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/Meta"
+                    },
+                    "identifier": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Identifier"
+                        }
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "name": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HumanName"
+                        }
+                    },
+                    "telecom": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContactPoint"
+                        }
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "male",
+                            "female",
+                            "other",
+                            "unknown"
+                        ]
+                    },
+                    "birthDate": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "1990-05-15"
+                    },
+                    "managingOrganization": {
+                        "$ref": "#/components/schemas/Reference"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Reference": {
+                "properties": {
+                    "reference": {
+                        "type": "string",
+                        "example": "Patient/123"
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "Patient"
+                    },
+                    "identifier": {
+                        "$ref": "#/components/schemas/Identifier"
+                    },
+                    "display": {
+                        "type": "string",
+                        "example": "John Doe"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "User": {
+                "required": [
+                    "name",
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "example": "HP ENVY DV7"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserLoginRequest": {
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "example": "HP ENVY DV7"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserLogoutRequest": {
+                "required": [],
+                "properties": {},
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserLogoutAllRequest": {
+                "required": [],
+                "properties": {},
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserMeRequest": {
+                "required": [],
+                "properties": {},
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserUpdateRequest": {
+                "required": [
+                    "name",
+                    "email"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Ikenna"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserChangePasswordRequest": {
+                "required": [
+                    "name",
+                    "email"
+                ],
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserForgotPasswordRequest": {
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserResetPasswordRequest": {
+                "required": [
+                    "email",
+                    "token",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    },
+                    "token": {
+                        "type": "string",
+                        "example": "TOKEN_FROM_EMAIL"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            },
+            "UserCreate": {
+                "required": [
+                    "name",
+                    "email",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Ikenna"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "example@email.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "password123"
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "example": "HP ENVY DV7"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": false
+            }
+        },
+        "securitySchemes": {
+            "BearerAuth": {
+                "type": "http",
+                "bearerFormat": "Sanctum",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "FHIR - Patient",
+            "description": "FHIR - Patient"
+        },
+        {
+            "name": "FHIR - Server",
+            "description": "FHIR - Server"
+        },
+        {
+            "name": "User",
+            "description": "User"
+        }
+    ]
+}
