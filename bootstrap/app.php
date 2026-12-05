@@ -6,6 +6,14 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 
+// use Throwable;
+use App\Support\Fhir\FhirResponse;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -18,11 +26,35 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/fhir/*')) {
+                $status = $exception->getStatusCode();
+    
+                if ($status === 403) {
+                    return FhirResponse::forbidden();
+                }
+    
+                if ($status === 404) {
+                    return FhirResponse::notFound();
+                }
+    
+                return FhirResponse::operationOutcome(
+                    'error',
+                    'processing',
+                    'The request could not be processed.',
+                    $status
+                );
+            }
+
+            if ($request->is('api/fhir/*')) {
+                return FhirResponse::serverError();
+            }
+
             if ($request->is('api/*')) {
                 return response()->json([
                     "message" => "Unauthenticated."
                 ], 401);
             }
+
         });
         //
     })->create();

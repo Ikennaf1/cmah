@@ -24,6 +24,12 @@ return new class extends Migration
             // FHIR versionId
             $table->unsignedInteger('version_id')->default(1);
 
+            // User ID of patient registrar
+            $table->foreignId('created_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
             $table->timestamps();
             $table->softDeletes();
 

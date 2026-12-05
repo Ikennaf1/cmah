@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\FhirPractitioner;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -36,5 +37,10 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(
             new \App\Notifications\ResetPasswordNotification($token)
         );
+    }
+
+    public function practitioner()
+    {
+        return $this->hasOne(FhirPractitioner::class, 'user_id');
     }
 }

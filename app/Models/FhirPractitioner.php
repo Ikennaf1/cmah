@@ -3,8 +3,72 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\User;
 
 class FhirPractitioner extends Model
 {
-    //
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'fhir_practitioners';
+
+    protected $fillable = [
+        'fhir_id',
+        'resource',
+        'version_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'resource' => 'array',
+            'version_id' => 'integer',
+        ];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the FHIR logical ID.
+     */
+    public function getFhirId(): string
+    {
+        return $this->fhir_id;
+    }
+
+    /**
+     * Get the complete FHIR resource.
+     */
+    public function getFhirResource(): array
+    {
+        return $this->resource ?? [];
+    }
+
+    /**
+     * Set the complete FHIR resource.
+     */
+    public function setFhirResource(array $resource): void
+    {
+        $this->resource = $resource;
+    }
+
+    /**
+     * Increment the resource version.
+     */
+    public function incrementVersion(): void
+    {
+        $this->version_id++;
+    }
+
+    /**
+     * Scope: Find by FHIR logical ID.
+     */
+    public function scopeByFhirId($query, string $fhirId)
+    {
+        return $query->where('fhir_id', $fhirId);
+    }
 }

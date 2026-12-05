@@ -75,6 +75,7 @@ class PatientController extends Controller
             'fhir_id' => $id,
             'resource' => $data,
             'version_id' => 1,
+            'created_by' => $request->user()->id,
         ]);
 
         return FhirResponse::resource(
