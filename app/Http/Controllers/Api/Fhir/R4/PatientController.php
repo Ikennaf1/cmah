@@ -10,11 +10,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
+use App\Services\Fhir\R4\FhirPractitionerPatientService;
 
 class PatientController extends Controller
 {
     public function __construct(
-        protected PatientValidator $validator
+        protected PatientValidator $validator,
+        protected FhirPractitionerPatientService $assignments
     ) {}
 
     /*
@@ -55,14 +57,16 @@ class PatientController extends Controller
     public function store(Request $request)
     {
         $data = $this->validator->validate($request->all());
-
+    
+        $user = $request->user();
+    
         $id = (string) Str::uuid();
         $now = now()->toIso8601String();
-
+    
         unset($data['id']);
-
+    
         $data['id'] = $id;
-
+    
         $data['meta'] = array_merge(
             $data['meta'] ?? [],
             [
@@ -70,14 +74,34 @@ class PatientController extends Controller
                 'lastUpdated' => $now,
             ]
         );
-
-        $patient = FhirPatient::create([
-            'fhir_id' => $id,
-            'resource' => $data,
-            'version_id' => 1,
-            'created_by' => $request->user()->id,
-        ]);
-
+    
+        $patient = DB::transaction(function () use (
+            $data,
+            $id,
+            $user
+        ) {
+            // Create the Patient.
+            $patient = FhirPatient::create([
+                'fhir_id' => $id,
+                'resource' => $data,
+                'version_id' => 1,
+                'created_by' => $user->id,
+            ]);
+    
+            // Automatically assign the Patient to the enrolling Practitioner.
+            $practitioner = $user->practitioner;
+    
+            if ($practitioner) {
+                $this->assignments->assign(
+                    $practitioner,
+                    $patient,
+                    $user
+                );
+            }
+    
+            return $patient;
+        });
+    
         return FhirResponse::resource(
             $patient->resource,
             201,

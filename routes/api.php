@@ -75,3 +75,5 @@ Route::prefix('v1/auth')->group(function () {
 
 require __DIR__.'/fhir_r4_patient.php';
 require __DIR__.'/fhir_r4_practitioner.php';
+require __DIR__.'/fhir_r4_observation.php';
+require __DIR__.'/fhir_roles_permissions_assign_revoke.php';

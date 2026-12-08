@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class FhirPatient extends Model
 {
@@ -13,6 +14,7 @@ class FhirPatient extends Model
         'fhir_id',
         'resource',
         'version_id',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -21,5 +23,33 @@ class FhirPatient extends Model
             'resource' => 'array',
             'version_id' => 'integer',
         ];
+    }
+
+    public function scopeByFhirId($query, string $fhirId)
+    {
+        return $query->where('fhir_id', $fhirId);
+    }
+
+    public function practitioners(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            FhirPractitioner::class,
+            'fhir_practitioner_patient',
+            'patient_id',
+            'practitioner_id'
+        )
+            ->withPivot([
+                'assigned_by',
+                'status',
+                'assigned_at',
+                'revoked_at',
+            ])
+            ->withTimestamps();
+    }
+
+    public function activePractitioners(): BelongsToMany
+    {
+        return $this->practitioners()
+            ->wherePivot('status', 'active');
     }
 }

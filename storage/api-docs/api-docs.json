@@ -12,6 +12,521 @@
         }
     ],
     "paths": {
+        "/fhir/r4/observation": {
+            "get": {
+                "tags": [
+                    "FHIR - Observation"
+                ],
+                "summary": "Search Observations",
+                "description": "Search FHIR R4 Observation resources.",
+                "operationId": "searchObservations",
+                "parameters": [
+                    {
+                        "name": "_id",
+                        "in": "query",
+                        "description": "FHIR logical ID of the Observation.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "patient",
+                        "in": "query",
+                        "description": "Patient subject reference. Accepts a Patient logical ID or Patient/{id}.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "subject",
+                        "in": "query",
+                        "description": "Subject reference.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "Observation code. Supports code or system|code.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Observation category code.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Observation status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "registered",
+                                "preliminary",
+                                "final",
+                                "amended",
+                                "corrected",
+                                "cancelled",
+                                "entered-in-error",
+                                "unknown"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of results. Defaults to 20; maximum 100.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_offset",
+                        "in": "query",
+                        "description": "Custom zero-based pagination offset.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0,
+                            "minimum": 0
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Observation search results.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "FHIR - Observation"
+                ],
+                "summary": "Create an Observation",
+                "description": "Creates a new FHIR R4 Observation resource.",
+                "operationId": "createObservation",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Observation"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Observation successfully created.",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created Observation.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "ETag": {
+                                "description": "Resource version identifier.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification date.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Observation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Observation validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/observation/{id}": {
+            "get": {
+                "tags": [
+                    "FHIR - Observation"
+                ],
+                "summary": "Retrieve an Observation",
+                "description": "Retrieves an Observation by its FHIR logical ID.",
+                "operationId": "getObservation",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FHIR logical ID of the Observation.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Observation successfully retrieved.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Resource version identifier.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification date.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Observation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Observation not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "FHIR - Observation"
+                ],
+                "summary": "Update an Observation",
+                "description": "Replaces an existing Observation resource.",
+                "operationId": "updateObservation",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FHIR logical ID of the Observation.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Observation"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Observation successfully updated.",
+                        "headers": {
+                            "ETag": {
+                                "description": "Updated resource version identifier.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification date.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Observation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Observation not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Observation validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "FHIR - Observation"
+                ],
+                "summary": "Delete an Observation",
+                "description": "Soft-deletes an Observation resource.",
+                "operationId": "deleteObservation",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FHIR logical ID of the Observation.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Observation successfully deleted."
+                    },
+                    "401": {
+                        "description": "Authentication required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Observation not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/fhir/r4/patient": {
             "get": {
                 "tags": [
@@ -1883,6 +2398,44 @@
                 "type": "object",
                 "additionalProperties": true
             },
+            "Duration": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "extension": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "value": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "comparator": {
+                        "type": "string",
+                        "enum": [
+                            "<",
+                            "<=",
+                            ">=",
+                            ">"
+                        ]
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "system": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
             "HumanName": {
                 "properties": {
                     "use": {
@@ -1987,6 +2540,361 @@
                     }
                 },
                 "type": "object",
+                "additionalProperties": true
+            },
+            "Observation": {
+                "required": [
+                    "resourceType",
+                    "status",
+                    "code"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "enum": [
+                            "Observation"
+                        ]
+                    },
+                    "id": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/Meta"
+                    },
+                    "implicitRules": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "language": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "properties": {
+                            "status": {
+                                "type": "string"
+                            },
+                            "div": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object",
+                        "additionalProperties": true
+                    },
+                    "contained": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "extension": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "modifierExtension": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "identifier": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Identifier"
+                        }
+                    },
+                    "basedOn": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "partOf": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "registered",
+                            "preliminary",
+                            "final",
+                            "amended",
+                            "corrected",
+                            "cancelled",
+                            "entered-in-error",
+                            "unknown"
+                        ]
+                    },
+                    "category": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "code": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "subject": {
+                        "$ref": "#/components/schemas/Reference"
+                    },
+                    "focus": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "encounter": {
+                        "$ref": "#/components/schemas/Reference"
+                    },
+                    "effectiveDateTime": {
+                        "type": "string"
+                    },
+                    "effectivePeriod": {
+                        "$ref": "#/components/schemas/Period"
+                    },
+                    "effectiveTiming": {
+                        "$ref": "#/components/schemas/Timing"
+                    },
+                    "effectiveInstant": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "issued": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "performer": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "valueQuantity": {
+                        "$ref": "#/components/schemas/Quantity"
+                    },
+                    "valueCodeableConcept": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "valueString": {
+                        "type": "string"
+                    },
+                    "valueBoolean": {
+                        "type": "boolean"
+                    },
+                    "valueInteger": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "valueRange": {
+                        "$ref": "#/components/schemas/Range"
+                    },
+                    "valueRatio": {
+                        "$ref": "#/components/schemas/Ratio"
+                    },
+                    "valueSampledData": {
+                        "$ref": "#/components/schemas/SampledData"
+                    },
+                    "valueTime": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "valueDateTime": {
+                        "type": "string"
+                    },
+                    "valuePeriod": {
+                        "$ref": "#/components/schemas/Period"
+                    },
+                    "dataAbsentReason": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "interpretation": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "note": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "authorReference": {
+                                    "$ref": "#/components/schemas/Reference"
+                                },
+                                "authorString": {
+                                    "type": "string"
+                                },
+                                "time": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "bodySite": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "method": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "specimen": {
+                        "$ref": "#/components/schemas/Reference"
+                    },
+                    "device": {
+                        "$ref": "#/components/schemas/Reference"
+                    },
+                    "referenceRange": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "low": {
+                                    "$ref": "#/components/schemas/Quantity"
+                                },
+                                "high": {
+                                    "$ref": "#/components/schemas/Quantity"
+                                },
+                                "type": {
+                                    "$ref": "#/components/schemas/CodeableConcept"
+                                },
+                                "appliesTo": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CodeableConcept"
+                                    }
+                                },
+                                "age": {
+                                    "$ref": "#/components/schemas/Range"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "hasMember": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "derivedFrom": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "component": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "code"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "extension": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                },
+                                "modifierExtension": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                },
+                                "code": {
+                                    "$ref": "#/components/schemas/CodeableConcept"
+                                },
+                                "valueQuantity": {
+                                    "$ref": "#/components/schemas/Quantity"
+                                },
+                                "valueCodeableConcept": {
+                                    "$ref": "#/components/schemas/CodeableConcept"
+                                },
+                                "valueString": {
+                                    "type": "string"
+                                },
+                                "valueBoolean": {
+                                    "type": "boolean"
+                                },
+                                "valueInteger": {
+                                    "type": "integer"
+                                },
+                                "valueRange": {
+                                    "$ref": "#/components/schemas/Range"
+                                },
+                                "valueRatio": {
+                                    "$ref": "#/components/schemas/Ratio"
+                                },
+                                "valueSampledData": {
+                                    "$ref": "#/components/schemas/SampledData"
+                                },
+                                "valueTime": {
+                                    "type": "string",
+                                    "format": "time"
+                                },
+                                "valueDateTime": {
+                                    "type": "string"
+                                },
+                                "valuePeriod": {
+                                    "$ref": "#/components/schemas/Period"
+                                },
+                                "dataAbsentReason": {
+                                    "$ref": "#/components/schemas/CodeableConcept"
+                                },
+                                "interpretation": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CodeableConcept"
+                                    }
+                                },
+                                "referenceRange": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                },
+                "type": "object",
+                "example": {
+                    "resourceType": "Observation",
+                    "status": "final",
+                    "code": {
+                        "text": "Body temperature"
+                    },
+                    "subject": {
+                        "reference": "Patient/4c6a7761-dd7e-4c46-a483-e082238cb647"
+                    },
+                    "effectiveDateTime": "2026-12-08T09:00:00Z",
+                    "valueQuantity": {
+                        "value": 37.2,
+                        "unit": "°C",
+                        "system": "http://unitsofmeasure.org",
+                        "code": "Cel"
+                    }
+                },
                 "additionalProperties": true
             },
             "OperationOutcome": {
@@ -2340,6 +3248,68 @@
                 "type": "object",
                 "additionalProperties": true
             },
+            "Quantity": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "extension": {
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    },
+                    "value": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "comparator": {
+                        "type": "string",
+                        "enum": [
+                            "<",
+                            "<=",
+                            ">=",
+                            ">"
+                        ]
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "system": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Range": {
+                "properties": {
+                    "low": {
+                        "$ref": "#/components/schemas/Quantity"
+                    },
+                    "high": {
+                        "$ref": "#/components/schemas/Quantity"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Ratio": {
+                "properties": {
+                    "numerator": {
+                        "$ref": "#/components/schemas/Quantity"
+                    },
+                    "denominator": {
+                        "$ref": "#/components/schemas/Quantity"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
             "Reference": {
                 "properties": {
                     "reference": {
@@ -2356,6 +3326,185 @@
                     "display": {
                         "type": "string",
                         "example": "John Doe"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "SampledData": {
+                "required": [
+                    "origin",
+                    "period",
+                    "dimensions"
+                ],
+                "properties": {
+                    "origin": {
+                        "$ref": "#/components/schemas/Quantity"
+                    },
+                    "period": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "factor": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "lowerLimit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "upperLimit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "dimensions": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "data": {
+                        "type": "string"
+                    }
+                },
+                "type": "object",
+                "additionalProperties": true
+            },
+            "Timing": {
+                "properties": {
+                    "event": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "repeat": {
+                        "properties": {
+                            "boundsDuration": {
+                                "$ref": "#/components/schemas/Duration"
+                            },
+                            "boundsRange": {
+                                "$ref": "#/components/schemas/Range"
+                            },
+                            "boundsPeriod": {
+                                "$ref": "#/components/schemas/Period"
+                            },
+                            "count": {
+                                "type": "integer"
+                            },
+                            "countMax": {
+                                "type": "integer"
+                            },
+                            "duration": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "durationMax": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "durationUnit": {
+                                "type": "string",
+                                "enum": [
+                                    "s",
+                                    "min",
+                                    "h",
+                                    "d",
+                                    "wk",
+                                    "mo",
+                                    "a"
+                                ]
+                            },
+                            "frequency": {
+                                "type": "integer"
+                            },
+                            "frequencyMax": {
+                                "type": "integer"
+                            },
+                            "period": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "periodMax": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "periodUnit": {
+                                "type": "string",
+                                "enum": [
+                                    "s",
+                                    "min",
+                                    "h",
+                                    "d",
+                                    "wk",
+                                    "mo",
+                                    "a"
+                                ]
+                            },
+                            "dayOfWeek": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "mon",
+                                        "tue",
+                                        "wed",
+                                        "thu",
+                                        "fri",
+                                        "sat",
+                                        "sun"
+                                    ]
+                                }
+                            },
+                            "timeOfDay": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "format": "time"
+                                }
+                            },
+                            "when": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "MORN",
+                                        "MORN.early",
+                                        "MORN.late",
+                                        "NOON",
+                                        "AFT",
+                                        "AFT.early",
+                                        "AFT.late",
+                                        "EVE",
+                                        "EVE.early",
+                                        "EVE.late",
+                                        "NIGHT",
+                                        "PHS",
+                                        "HS",
+                                        "WAKE",
+                                        "C",
+                                        "CM",
+                                        "CD",
+                                        "CV",
+                                        "AC",
+                                        "ACM",
+                                        "ACD",
+                                        "ACV",
+                                        "PC",
+                                        "PCM",
+                                        "PCD",
+                                        "PCV"
+                                    ]
+                                }
+                            },
+                            "offset": {
+                                "type": "integer",
+                                "format": "int32"
+                            }
+                        },
+                        "type": "object",
+                        "additionalProperties": true
+                    },
+                    "code": {
+                        "$ref": "#/components/schemas/CodeableConcept"
                     }
                 },
                 "type": "object",
@@ -2562,6 +3711,10 @@
         }
     },
     "tags": [
+        {
+            "name": "FHIR - Observation",
+            "description": "FHIR - Observation"
+        },
         {
             "name": "FHIR - Patient",
             "description": "FHIR - Patient"

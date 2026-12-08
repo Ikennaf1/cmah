@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class FhirPractitioner extends Model
 {
@@ -17,6 +19,7 @@ class FhirPractitioner extends Model
         'fhir_id',
         'resource',
         'version_id',
+        'user_id',
     ];
 
     protected function casts(): array
@@ -30,6 +33,29 @@ class FhirPractitioner extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function patients(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            FhirPatient::class,
+            'fhir_practitioner_patient',
+            'practitioner_id',
+            'patient_id'
+        )
+            ->withPivot([
+                'assigned_by',
+                'status',
+                'assigned_at',
+                'revoked_at',
+            ])
+            ->withTimestamps();
+    }
+
+    public function activePatients(): BelongsToMany
+    {
+        return $this->patients()
+            ->wherePivot('status', 'active');
     }
 
     /**

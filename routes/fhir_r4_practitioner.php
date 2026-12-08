@@ -7,16 +7,16 @@ Route::prefix('fhir/r4')
     ->middleware('auth:sanctum')
     ->group(function () {
 
-        Route::get('/practitioner', [PractitionerController::class, 'index']);
+    Route::get('/practitioner', [PractitionerController::class, 'index']);
 
-        Route::post('/practitioner', [PractitionerController::class, 'store']);
+    Route::post('/practitioner', [PractitionerController::class, 'store']);
 
-        Route::get('/practitioner/{id}', [PractitionerController::class, 'show'])
-            ->where('id', '[A-Za-z0-9\-.]{1,64}');
+    Route::get('/practitioner/{id}', [PractitionerController::class, 'show'])
+        ->where('id', '[A-Za-z0-9\-.]{1,64}');
 
-        Route::put('/practitioner/{id}', [PractitionerController::class, 'update'])
-            ->where('id', '[A-Za-z0-9\-.]{1,64}');
+    Route::put('/practitioner/{id}', [PractitionerController::class, 'update'])
+        ->where('id', '[A-Za-z0-9\-.]{1,64}');
 
-        Route::delete('/practitioner/{id}', [PractitionerController::class, 'destroy'])
-            ->where('id', '[A-Za-z0-9\-.]{1,64}');
-    });
+    Route::delete('/practitioner/{id}', [PractitionerController::class, 'destroy'])
+        ->where('id', '[A-Za-z0-9\-.]{1,64}');
+});
