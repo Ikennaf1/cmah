@@ -239,6 +239,207 @@
                 ]
             }
         },
+        "/fhir/r4/encounter/{id}/_history": {
+            "get": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Get Encounter version history",
+                "description": "Returns the version history of a specific Encounter as a FHIR history Bundle.",
+                "operationId": "encounterInstanceHistory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FHIR logical ID of the Encounter",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of history entries to return (1-100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "description": "Only return history entries recorded since this instant",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Encounter history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Encounter not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/encounter/{id}/_history/{versionId}": {
+            "get": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Get a specific Encounter version",
+                "description": "Returns a specific historical version of an Encounter.",
+                "operationId": "encounterVersionRead",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FHIR logical ID of the Encounter",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "versionId",
+                        "in": "path",
+                        "description": "Version ID of the Encounter",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historical Encounter resource",
+                        "headers": {
+                            "ETag": {
+                                "description": "Version identifier",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Date the version was recorded",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Encounter"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Encounter or version not found"
+                    },
+                    "410": {
+                        "description": "Version represents a deleted Encounter"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/encounter/_history": {
+            "get": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Get system-wide Encounter history",
+                "description": "Returns Encounter history entries accessible to the authenticated user as a FHIR history Bundle.",
+                "operationId": "encounterSystemHistory",
+                "parameters": [
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of history entries to return (1-100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "description": "Only return history entries recorded since this instant",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "System history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/fhir/r4/observation": {
             "get": {
                 "tags": [

@@ -9,6 +9,8 @@ use App\Services\Fhir\R4\FhirPractitionerPatientService;
 use App\Support\Fhir\FhirResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
+use App\Models\FhirEncounterHistory;
+use Illuminate\Support\Facades\Gate;
 
 class EncounterController extends Controller
 {
@@ -362,5 +364,346 @@ class EncounterController extends Controller
         );
 
         return response()->noContent();
+    }
+
+
+    #[OA\Get(
+        path: '/fhir/r4/encounter/{id}/_history',
+        operationId: 'encounterInstanceHistory',
+        summary: 'Get Encounter version history',
+        description: 'Returns the version history of a specific Encounter as a FHIR history Bundle.',
+        tags: ['Encounter'],
+        security: [['BearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'FHIR logical ID of the Encounter',
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            ),
+            new OA\Parameter(
+                name: '_count',
+                in: 'query',
+                required: false,
+                description: 'Maximum number of history entries to return (1-100)',
+                schema: new OA\Schema(type: 'integer', default: 20, minimum: 1, maximum: 100)
+            ),
+            new OA\Parameter(
+                name: '_since',
+                in: 'query',
+                required: false,
+                description: 'Only return history entries recorded since this instant',
+                schema: new OA\Schema(type: 'string', format: 'date-time')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Encounter history Bundle',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/Bundle'
+                )
+            ),
+            new OA\Response(response: 401, description: 'Authentication required'),
+            new OA\Response(response: 403, description: 'Not authorized'),
+            new OA\Response(response: 404, description: 'Encounter not found')
+        ]
+    )]
+    /**
+     * GET /Encounter/{id}/_history
+     *
+     * Returns the version history of a single Encounter.
+     */
+    public function history(string $id, Request $request)
+    {
+        $encounter = FhirEncounter::withTrashed()
+            ->byFhirId($id)
+            ->firstOrFail();
+
+        Gate::authorize('view', $encounter);
+
+        $count = min(max((int) $request->query('_count', 20), 1), 100);
+
+        $query = FhirEncounterHistory::where(
+            'encounter_id',
+            $encounter->id
+        )->orderByDesc('version_id');
+
+        if ($since = $request->query('_since')) {
+            $query->where('created_at', '>=', $since);
+        }
+
+        $histories = $query
+            ->paginate($count)
+            ->withQueryString();
+
+        return $this->historyBundle($histories, $request);
+    }
+
+
+    #[OA\Get(
+        path: '/fhir/r4/encounter/{id}/_history/{versionId}',
+        operationId: 'encounterVersionRead',
+        summary: 'Get a specific Encounter version',
+        description: 'Returns a specific historical version of an Encounter.',
+        tags: ['Encounter'],
+        security: [['BearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'FHIR logical ID of the Encounter',
+                schema: new OA\Schema(type: 'string', format: 'uuid')
+            ),
+            new OA\Parameter(
+                name: 'versionId',
+                in: 'path',
+                required: true,
+                description: 'Version ID of the Encounter',
+                schema: new OA\Schema(type: 'string')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Historical Encounter resource',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/Encounter'
+                ),
+                headers: [
+                    new OA\Header(
+                        header: 'ETag',
+                        description: 'Version identifier',
+                        schema: new OA\Schema(type: 'string')
+                    ),
+                    new OA\Header(
+                        header: 'Last-Modified',
+                        description: 'Date the version was recorded',
+                        schema: new OA\Schema(type: 'string')
+                    )
+                ]
+            ),
+            new OA\Response(response: 401, description: 'Authentication required'),
+            new OA\Response(response: 403, description: 'Not authorized'),
+            new OA\Response(response: 404, description: 'Encounter or version not found'),
+            new OA\Response(response: 410, description: 'Version represents a deleted Encounter')
+        ]
+    )]
+    /**
+     * GET /Encounter/{id}/_history/{versionId}
+     *
+     * Returns one specific historical version of an Encounter.
+     */
+    public function versionHistory(
+        string $id,
+        string $versionId
+    ) {
+        $encounter = FhirEncounter::withTrashed()
+            ->byFhirId($id)
+            ->firstOrFail();
+
+        Gate::authorize('view', $encounter);
+
+        if (!ctype_digit($versionId) || (int) $versionId < 1) {
+            return FhirResponse::notFound(
+                'The requested Encounter version was not found.'
+            );
+        }
+
+        $history = FhirEncounterHistory::where(
+            'encounter_id',
+            $encounter->id
+        )
+            ->where('version_id', (int) $versionId)
+            ->firstOrFail();
+
+        // A deleted version cannot be returned as an ordinary resource.
+        if ($history->action === 'delete') {
+            return FhirResponse::operationOutcome(
+                'error',
+                'deleted',
+                'This Encounter version represents a deleted resource.',
+                410
+            );
+        }
+
+        return FhirResponse::resource(
+            $history->resource,
+            200,
+            [
+                'ETag' => 'W/"' . $history->version_id . '"',
+                'Last-Modified' => $history->created_at->toRfc7231String(),
+                'Content-Location' => url(
+                    "/api/fhir/r4/encounter/{$history->fhir_id}/_history/{$history->version_id}"
+                ),
+            ]
+        );
+    }
+
+
+    #[OA\Get(
+        path: '/fhir/r4/encounter/_history',
+        operationId: 'encounterSystemHistory',
+        summary: 'Get system-wide Encounter history',
+        description: 'Returns Encounter history entries accessible to the authenticated user as a FHIR history Bundle.',
+        tags: ['Encounter'],
+        security: [['BearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: '_count',
+                in: 'query',
+                required: false,
+                description: 'Maximum number of history entries to return (1-100)',
+                schema: new OA\Schema(type: 'integer', default: 20, minimum: 1, maximum: 100)
+            ),
+            new OA\Parameter(
+                name: '_since',
+                in: 'query',
+                required: false,
+                description: 'Only return history entries recorded since this instant',
+                schema: new OA\Schema(type: 'string', format: 'date-time')
+            )
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'System history Bundle',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/Bundle'
+                )
+            ),
+            new OA\Response(response: 401, description: 'Authentication required'),
+            new OA\Response(response: 403, description: 'Not authorized')
+        ]
+    )]
+    /**
+     * GET /Encounter/_history
+     *
+     * Returns Encounter history across the system,
+     * restricted according to the authenticated user's permissions.
+     */
+    public function systemHistory(Request $request)
+    {
+        Gate::authorize('viewAny', FhirEncounter::class);
+
+        $user = $request->user();
+
+        $query = FhirEncounterHistory::query();
+
+        // Admins and Super Admins can see all Encounter history.
+        $isAdmin = $user->hasRole('admin')
+            || $user->hasRole('super-admin');
+
+        if (!$isAdmin) {
+            $practitioner = $user->practitioner;
+
+            if (!$practitioner) {
+                return FhirResponse::forbidden();
+            }
+
+            // Practitioners can only see history belonging
+            // to Patients currently assigned to them.
+            $query->whereHas(
+                'encounter.patient.activePractitioners',
+                function ($q) use ($practitioner) {
+                    $q->where(
+                        'fhir_practitioners.id',
+                        $practitioner->id
+                    );
+                }
+            );
+        }
+
+        if ($since = $request->query('_since')) {
+            $query->where('created_at', '>=', $since);
+        }
+
+        $count = min(max((int) $request->query('_count', 20), 1), 100);
+
+        $histories = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('version_id')
+            ->paginate($count)
+            ->withQueryString();
+
+        return $this->historyBundle($histories, $request);
+    }
+
+
+    /**
+     * Builds a FHIR history Bundle from paginated history records.
+     */
+    protected function historyBundle($histories, Request $request)
+    {
+        $entries = [];
+
+        foreach ($histories as $history) {
+            $versionUrl = url(
+                "/api/fhir/r4/encounter/{$history->fhir_id}/_history/{$history->version_id}"
+            );
+
+            $method = match ($history->action) {
+                'create' => 'POST',
+                'delete' => 'DELETE',
+                default => 'PUT',
+            };
+
+            $status = match ($history->action) {
+                'create' => '201 Created',
+                'delete' => '204 No Content',
+                default => '200 OK',
+            };
+
+            $response = [
+                'status' => $status,
+                'etag' => 'W/"' . $history->version_id . '"',
+                'lastModified' => $history->created_at->toRfc7231String(),
+            ];
+
+            if ($history->action === 'create') {
+                $response['location'] = $versionUrl;
+            }
+
+            $entry = [
+                'fullUrl' => $versionUrl,
+                'request' => [
+                    'method' => $method,
+                    'url' => "encounter/{$history->fhir_id}",
+                ],
+                'response' => $response,
+            ];
+
+            // Deleted resources are represented by a DELETE entry
+            // without a resource element.
+            if ($history->action !== 'delete') {
+                $entry['resource'] = $history->resource;
+            }
+
+            $entries[] = $entry;
+        }
+
+        $links = [
+            [
+                'relation' => 'self',
+                'url' => $histories->url($histories->currentPage()),
+            ],
+        ];
+
+        if ($histories->hasMorePages()) {
+            $links[] = [
+                'relation' => 'next',
+                'url' => $histories->nextPageUrl(),
+            ];
+        }
+
+        return FhirResponse::resource([
+            'resourceType' => 'Bundle',
+            'type' => 'history',
+            'total' => $histories->total(),
+            'link' => $links,
+            'entry' => $entries,
+        ]);
     }
 }

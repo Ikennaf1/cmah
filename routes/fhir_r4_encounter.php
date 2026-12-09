@@ -10,8 +10,27 @@ Route::prefix('fhir/r4')
     
     Route::get('/encounter', [EncounterController::class, 'index']);
     Route::post('/encounter', [EncounterController::class, 'store']);
+
+    // Encounter system history
+    Route::get('/encounter/_history', [
+        EncounterController::class,
+        'systemHistory'
+    ]);
+
     Route::get('/encounter/{id}', [EncounterController::class, 'show']);
     Route::put('/encounter/{id}', [EncounterController::class, 'update']);
     Route::delete('/encounter/{id}', [EncounterController::class, 'destroy']);
+
+    // Encounter instance history
+    Route::get('/encounter/{id}/_history', [
+        EncounterController::class,
+        'history'
+    ]);
+
+    // Encounter version read (vread)
+    Route::get('/encounter/{id}/_history/{versionId}', [
+        EncounterController::class,
+        'versionHistory'
+    ]);
     
 });
