@@ -417,13 +417,17 @@ class EncounterController extends Controller
      */
     public function history(string $id, Request $request)
     {
+        if ($invalid = $this->validateHistoryParameters($request)) {
+            return $invalid;
+        }
+
         $encounter = FhirEncounter::withTrashed()
             ->byFhirId($id)
             ->firstOrFail();
 
         Gate::authorize('view', $encounter);
 
-        $count = min(max((int) $request->query('_count', 20), 1), 100);
+        $count = (int) $request->query('_count', 20);
 
         $query = FhirEncounterHistory::where(
             'encounter_id',
@@ -546,8 +550,8 @@ class EncounterController extends Controller
     #[OA\Get(
         path: '/fhir/r4/encounter/_history',
         operationId: 'encounterSystemHistory',
-        summary: 'Get system-wide Encounter history',
-        description: 'Returns Encounter history entries accessible to the authenticated user as a FHIR history Bundle.',
+        summary: 'Get Encounter type history',
+        description: 'Returns history entries for Encounter resources accessible to the authenticated user.',
         tags: ['Encounter'],
         security: [['BearerAuth' => []]],
         parameters: [
@@ -584,15 +588,18 @@ class EncounterController extends Controller
      * Returns Encounter history across the system,
      * restricted according to the authenticated user's permissions.
      */
-    public function systemHistory(Request $request)
+    public function typeHistory(Request $request)
     {
         Gate::authorize('viewAny', FhirEncounter::class);
+
+        if ($invalid = $this->validateHistoryParameters($request)) {
+            return $invalid;
+        }
 
         $user = $request->user();
 
         $query = FhirEncounterHistory::query();
 
-        // Admins and Super Admins can see all Encounter history.
         $isAdmin = $user->hasRole('admin')
             || $user->hasRole('super-admin');
 
@@ -603,8 +610,6 @@ class EncounterController extends Controller
                 return FhirResponse::forbidden();
             }
 
-            // Practitioners can only see history belonging
-            // to Patients currently assigned to them.
             $query->whereHas(
                 'encounter.patient.activePractitioners',
                 function ($q) use ($practitioner) {
@@ -620,7 +625,7 @@ class EncounterController extends Controller
             $query->where('created_at', '>=', $since);
         }
 
-        $count = min(max((int) $request->query('_count', 20), 1), 100);
+        $count = (int) $request->query('_count', 20);
 
         $histories = $query
             ->orderByDesc('created_at')
@@ -630,19 +635,24 @@ class EncounterController extends Controller
 
         return $this->historyBundle($histories, $request);
     }
-
+    
 
     /**
      * Builds a FHIR history Bundle from paginated history records.
      */
+    
     protected function historyBundle($histories, Request $request)
     {
         $entries = [];
 
         foreach ($histories as $history) {
-            $versionUrl = url(
-                "/api/fhir/r4/encounter/{$history->fhir_id}/_history/{$history->version_id}"
+            // The fullUrl identifies the resource, not a particular version.
+            $resourceUrl = url(
+                "/api/fhir/R4/Encounter/{$history->fhir_id}"
             );
+
+            // This URL identifies the specific historical version.
+            $versionUrl = $resourceUrl . '/_history/' . $history->version_id;
 
             $method = match ($history->action) {
                 'create' => 'POST',
@@ -658,27 +668,42 @@ class EncounterController extends Controller
 
             $response = [
                 'status' => $status,
+                'location' => $versionUrl,
                 'etag' => 'W/"' . $history->version_id . '"',
-                'lastModified' => $history->created_at->toRfc7231String(),
+                'lastModified' => $history->created_at->toIso8601String(),
             ];
 
-            if ($history->action === 'create') {
-                $response['location'] = $versionUrl;
-            }
-
             $entry = [
-                'fullUrl' => $versionUrl,
+                'fullUrl' => $resourceUrl,
+
                 'request' => [
                     'method' => $method,
-                    'url' => "encounter/{$history->fhir_id}",
+                    'url' => "Encounter/{$history->fhir_id}",
                 ],
+
                 'response' => $response,
             ];
 
-            // Deleted resources are represented by a DELETE entry
-            // without a resource element.
+            // POST and PUT history entries contain the resource
+            // as it existed after the interaction.
+            // DELETE entries must not contain a resource.
             if ($history->action !== 'delete') {
-                $entry['resource'] = $history->resource;
+                $resource = $history->resource;
+
+                $resource['resourceType'] = 'Encounter';
+                $resource['id'] = $history->fhir_id;
+
+                $resource['meta'] = array_merge(
+                    $resource['meta'] ?? [],
+                    [
+                        'versionId' => (string) $history->version_id,
+                    ]
+                );
+
+                $resource['meta']['lastUpdated'] ??=
+                    $history->created_at->toIso8601String();
+
+                $entry['resource'] = $resource;
             }
 
             $entries[] = $entry;
@@ -689,8 +714,23 @@ class EncounterController extends Controller
                 'relation' => 'self',
                 'url' => $histories->url($histories->currentPage()),
             ],
+            [
+                'relation' => 'first',
+                'url' => $histories->url(1),
+            ],
+            [
+                'relation' => 'last',
+                'url' => $histories->url($histories->lastPage()),
+            ],
         ];
-
+        
+        if ($histories->currentPage() > 1) {
+            $links[] = [
+                'relation' => 'previous',
+                'url' => $histories->previousPageUrl(),
+            ];
+        }
+        
         if ($histories->hasMorePages()) {
             $links[] = [
                 'relation' => 'next',
@@ -698,12 +738,47 @@ class EncounterController extends Controller
             ];
         }
 
-        return FhirResponse::resource([
+        $bundle = [
             'resourceType' => 'Bundle',
             'type' => 'history',
+            'timestamp' => now()->toIso8601String(),
             'total' => $histories->total(),
             'link' => $links,
             'entry' => $entries,
-        ]);
+        ];
+
+        return FhirResponse::resource($bundle);
     }
+
+
+    protected function validateHistoryParameters(Request $request)
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make(
+            $request->query(),
+            [
+                '_count' => [
+                    'sometimes',
+                    'integer',
+                    'min:1',
+                    'max:100',
+                ],
+
+                '_since' => [
+                    'sometimes',
+                    'date',
+                    'regex:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/',
+                ],
+            ]
+        );
+
+        if ($validator->fails()) {
+            return FhirResponse::validationErrors(
+                $validator->errors()->toArray()
+            );
+        }
+
+        return null;
+    }
+
+
 }

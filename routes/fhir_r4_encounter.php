@@ -14,7 +14,7 @@ Route::prefix('fhir/r4')
     // Encounter system history
     Route::get('/encounter/_history', [
         EncounterController::class,
-        'systemHistory'
+        'typeHistory'
     ]);
 
     Route::get('/encounter/{id}', [EncounterController::class, 'show']);

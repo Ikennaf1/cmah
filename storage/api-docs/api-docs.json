@@ -388,8 +388,8 @@
                 "tags": [
                     "Encounter"
                 ],
-                "summary": "Get system-wide Encounter history",
-                "description": "Returns Encounter history entries accessible to the authenticated user as a FHIR history Bundle.",
+                "summary": "Get Encounter type history",
+                "description": "Returns history entries for Encounter resources accessible to the authenticated user.",
                 "operationId": "encounterSystemHistory",
                 "parameters": [
                     {
