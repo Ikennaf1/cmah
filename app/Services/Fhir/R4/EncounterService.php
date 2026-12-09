@@ -7,6 +7,7 @@ use App\Models\FhirPatient;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\FhirEncounterHistory;
 
 class EncounterService
 {
@@ -40,42 +41,125 @@ class EncounterService
                 1
             );
 
-            return FhirEncounter::create([
+            $encounter = FhirEncounter::create([
                 'fhir_id' => $fhirId,
                 'patient_id' => $patient->id,
                 'resource' => $resource,
                 'version_id' => 1,
                 'created_by' => $createdBy?->id,
             ]);
+            
+            $this->recordHistory(
+                $encounter,
+                $resource,
+                1,
+                'create',
+                $createdBy?->id
+            );
+            
+            return $encounter;
         });
     }
 
     public function update(
         FhirEncounter $encounter,
-        array $resource
+        array $resource,
+        ?User $updatedBy = null
     ): FhirEncounter {
-        $this->validator->validate($resource);
+        return DB::transaction(function () use ($encounter, $resource, $updatedBy) {
+    
+            // Lock the Encounter to prevent concurrent updates.
+            $encounter = FhirEncounter::whereKey($encounter->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+    
+            // Validate the incoming FHIR resource.
+            $this->validator->validate($resource);
+    
+            // Preserve the existing logical FHIR ID.
+            $resource['resourceType'] = 'Encounter';
+            $resource['id'] = $encounter->fhir_id;
+    
+            // Ensure the Encounter remains associated with its original Patient.
+            $resource['subject'] = array_merge(
+                $resource['subject'] ?? [],
+                [
+                    'reference' => 'Patient/' . $encounter->patient->fhir_id,
+                ]
+            );
+    
+            // Check whether the current version already has a history record.
+            $currentHistoryExists = FhirEncounterHistory::where('encounter_id', $encounter->id)
+                ->where('version_id', $encounter->version_id)
+                ->exists();
+    
+            // Preserve the current version if it has not previously been recorded.
+            if (!$currentHistoryExists) {
+                $this->recordHistory(
+                    $encounter,
+                    $encounter->resource,
+                    $encounter->version_id,
+                    'snapshot',
+                    $encounter->created_by
+                );
+            }
+    
+            // Increment the version.
+            $newVersion = $encounter->version_id + 1;
+    
+            // Apply server-managed metadata.
+            $resource = $this->applyServerMetadata($resource, $newVersion);
+    
+            // Save the updated Encounter.
+            $encounter->update([
+                'resource' => $resource,
+                'version_id' => $newVersion,
+            ]);
+    
+            // Record the newly created version.
+            $this->recordHistory(
+                $encounter,
+                $resource,
+                $newVersion,
+                'update',
+                $updatedBy?->id
+            );
+    
+            return $encounter->refresh();
+        });
+    }
 
-        return DB::transaction(function () use (
-            $encounter,
-            $resource
-        ) {
+    
+    public function delete(
+        FhirEncounter $encounter,
+        ?User $deletedBy = null
+    ): void {
+        DB::transaction(function () use ($encounter, $deletedBy) {
             $encounter = FhirEncounter::whereKey($encounter->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Preserve the existing FHIR logical ID.
-            $resource['resourceType'] = 'Encounter';
-            $resource['id'] = $encounter->fhir_id;
+            // Preserve the current version if this is an older
+            // Encounter that predates history tracking.
+            $currentExists = FhirEncounterHistory::where(
+                'encounter_id',
+                $encounter->id
+            )->where('version_id', $encounter->version_id)->exists();
 
-            // Prevent changing the Patient through an ordinary update.
-            $resource['subject']['reference'] =
-                'Patient/' . $encounter->patient->fhir_id;
+            if (!$currentExists) {
+                $this->recordHistory(
+                    $encounter,
+                    $encounter->resource,
+                    $encounter->version_id,
+                    'snapshot',
+                    $encounter->created_by
+                );
+            }
 
             $version = $encounter->version_id + 1;
 
             $resource = $this->applyServerMetadata(
-                $resource,
+                $encounter->resource,
                 $version
             );
 
@@ -84,14 +168,18 @@ class EncounterService
                 'version_id' => $version,
             ]);
 
-            return $encounter->refresh();
+            $this->recordHistory(
+                $encounter,
+                $resource,
+                $version,
+                'delete',
+                $deletedBy?->id
+            );
+
+            $encounter->delete();
         });
     }
 
-    public function delete(FhirEncounter $encounter): void
-    {
-        $encounter->delete();
-    }
 
     protected function applyServerMetadata(
         array $resource,
@@ -106,5 +194,22 @@ class EncounterService
         );
 
         return $resource;
+    }
+
+    protected function recordHistory(
+        FhirEncounter $encounter,
+        array $resource,
+        int $version,
+        string $action,
+        ?int $recordedBy
+    ): void {
+        FhirEncounterHistory::create([
+            'encounter_id' => $encounter->id,
+            'fhir_id' => $encounter->fhir_id,
+            'version_id' => $version,
+            'resource' => $resource,
+            'action' => $action,
+            'recorded_by' => $recordedBy,
+        ]);
     }
 }

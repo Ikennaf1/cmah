@@ -311,7 +311,8 @@ class EncounterController extends Controller
 
         $encounter = $this->service->update(
             $encounter,
-            $request->all()
+            $request->all(),
+            $request->user()
         );
 
         return FhirResponse::resource(
@@ -355,7 +356,10 @@ class EncounterController extends Controller
 
         $this->authorize('delete', $encounter);
 
-        $this->service->delete($encounter);
+        $this->service->delete(
+            $encounter,
+            request()->user()
+        );
 
         return response()->noContent();
     }

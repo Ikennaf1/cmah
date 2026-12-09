@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\FhirEncounterHistory;
 
 class FhirEncounter extends Model
 {
@@ -63,5 +64,13 @@ class FhirEncounter extends Model
     {
         $this->version_id++;
         return $this->version_id;
+    }
+
+    public function history()
+    {
+        return $this->hasMany(
+            FhirEncounterHistory::class,
+            'encounter_id'
+        )->orderByDesc('version_id');
     }
 }
