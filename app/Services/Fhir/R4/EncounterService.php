@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Models\FhirEncounterHistory;
+use App\Exceptions\FhirVersionConflictException;
 
 class EncounterService
 {
@@ -61,39 +62,55 @@ class EncounterService
         });
     }
 
+    
     public function update(
         FhirEncounter $encounter,
         array $resource,
+        int $expectedVersion,
         ?User $updatedBy = null
     ): FhirEncounter {
-        return DB::transaction(function () use ($encounter, $resource, $updatedBy) {
-    
-            // Lock the Encounter to prevent concurrent updates.
+        return DB::transaction(function () use (
+            $encounter,
+            $resource,
+            $expectedVersion,
+            $updatedBy
+        ) {
+            // Lock and retrieve the latest database version.
             $encounter = FhirEncounter::whereKey($encounter->id)
                 ->lockForUpdate()
                 ->firstOrFail();
-    
-            // Validate the incoming FHIR resource.
+
+            // Compare the client's expected version with the actual version.
+            if ($encounter->version_id !== $expectedVersion) {
+                throw new FhirVersionConflictException(
+                    $expectedVersion,
+                    $encounter->version_id
+                );
+            }
+
+            // Validate the submitted resource.
             $this->validator->validate($resource);
-    
-            // Preserve the existing logical FHIR ID.
+
+            // Preserve the existing logical ID.
             $resource['resourceType'] = 'Encounter';
             $resource['id'] = $encounter->fhir_id;
-    
-            // Ensure the Encounter remains associated with its original Patient.
+
+            // Preserve the original Patient association.
             $resource['subject'] = array_merge(
                 $resource['subject'] ?? [],
                 [
                     'reference' => 'Patient/' . $encounter->patient->fhir_id,
                 ]
             );
-    
-            // Check whether the current version already has a history record.
-            $currentHistoryExists = FhirEncounterHistory::where('encounter_id', $encounter->id)
+
+            // Preserve the current version if it has no history record.
+            $currentHistoryExists = FhirEncounterHistory::where(
+                'encounter_id',
+                $encounter->id
+            )
                 ->where('version_id', $encounter->version_id)
                 ->exists();
-    
-            // Preserve the current version if it has not previously been recorded.
+
             if (!$currentHistoryExists) {
                 $this->recordHistory(
                     $encounter,
@@ -103,20 +120,22 @@ class EncounterService
                     $encounter->created_by
                 );
             }
-    
-            // Increment the version.
+
+            // Create the next version.
             $newVersion = $encounter->version_id + 1;
-    
-            // Apply server-managed metadata.
-            $resource = $this->applyServerMetadata($resource, $newVersion);
-    
-            // Save the updated Encounter.
+
+            $resource = $this->applyServerMetadata(
+                $resource,
+                $newVersion
+            );
+
+            // Persist the updated Encounter.
             $encounter->update([
                 'resource' => $resource,
                 'version_id' => $newVersion,
             ]);
-    
-            // Record the newly created version.
+
+            // Record the new version in history.
             $this->recordHistory(
                 $encounter,
                 $resource,
@@ -124,10 +143,11 @@ class EncounterService
                 'update',
                 $updatedBy?->id
             );
-    
+
             return $encounter->refresh();
         });
     }
+
 
     
     public function delete(

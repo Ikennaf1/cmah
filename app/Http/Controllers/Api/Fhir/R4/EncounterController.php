@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 use App\Models\FhirEncounterHistory;
 use Illuminate\Support\Facades\Gate;
+use App\Exceptions\FhirVersionConflictException;
 
 class EncounterController extends Controller
 {
@@ -248,8 +249,7 @@ class EncounterController extends Controller
             200,
             [
                 'ETag' => 'W/"' . $encounter->version_id . '"',
-                'Last-Modified' => $encounter->updated_at
-                    ->toRfc7231String(),
+                'Last-Modified' => $encounter->updated_at->toRfc7231String(),
             ]
         );
     }
@@ -270,6 +270,18 @@ class EncounterController extends Controller
                 required: true,
                 schema: new OA\Schema(type: 'string')
             ),
+
+            new OA\Parameter(
+                name: 'If-Match',
+                in: 'header',
+                required: true,
+                description: 'Current Encounter version ETag. Example: W/"3". Required to prevent stale updates.',
+                schema: new OA\Schema(
+                    type: 'string',
+                    pattern: '^W/"[1-9][0-9]*"$',
+                    example: 'W/"3"'
+                )
+            ),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -283,50 +295,95 @@ class EncounterController extends Controller
             new OA\Response(response: 403, description: 'Forbidden'),
             new OA\Response(response: 404, description: 'Not found'),
             new OA\Response(response: 422, description: 'Validation error'),
+            new OA\Response(response: 400, description: 'Missing or invalid If-Match header'),
+            new OA\Response(response: 412, description: 'Version conflict. The Encounter has been modified since it was retrieved.'),
         ]
     )]
+    
     public function update(Request $request, string $id)
     {
+        // Retrieve the Encounter.
         $encounter = FhirEncounter::byFhirId($id)->firstOrFail();
 
-        $this->authorize('update', $encounter);
+        // Check whether the authenticated user can update it.
+        Gate::authorize('update', $encounter);
 
-        $submittedPatient = $this->assignments->patientFromReference(
+        // Require the If-Match header.
+        $ifMatch = $request->header('If-Match');
+
+        if (!$ifMatch) {
+            return FhirResponse::operationOutcome(
+                'error',
+                'required',
+                'The If-Match header is required for Encounter updates.',
+                400
+            );
+        }
+
+        // Accept the FHIR weak ETag format: W/"3".
+        if (!preg_match('/^W\/"([1-9][0-9]*)"$/D', trim($ifMatch), $matches)) {
+            return FhirResponse::operationOutcome(
+                'error',
+                'invalid',
+                'Invalid If-Match header. Expected format: W/"versionId".',
+                400
+            );
+        }
+
+        $expectedVersion = (int) $matches[1];
+
+        // If the body includes an ID, it must match the URL ID.
+        $submittedId = data_get($request->all(), 'id');
+
+        if ($submittedId !== null && $submittedId !== $encounter->fhir_id) {
+            return FhirResponse::operationOutcome(
+                'error',
+                'invalid',
+                'The Encounter resource ID must match the ID in the request URL.',
+                400,
+                'id'
+            );
+        }
+
+        // Resolve and validate the Patient reference.
+        $patient = $this->assignments->patientFromReference(
             data_get($request->all(), 'subject.reference')
         );
 
-        if (!$submittedPatient) {
+        if (!$patient || $patient->id !== $encounter->patient_id) {
             return FhirResponse::validationErrors([
                 'subject.reference' => [
-                    'A valid Patient reference is required.',
-                ],
+                    'The Encounter must reference its originally associated Patient.'
+                ]
             ]);
         }
 
-        if ($submittedPatient->id !== $encounter->patient_id) {
-            return FhirResponse::validationErrors([
-                'subject.reference' => [
-                    'The Patient reference cannot be changed when updating an Encounter.',
-                ],
-            ]);
+        try {
+            $updated = $this->service->update(
+                $encounter,
+                $request->all(),
+                $expectedVersion,
+                $request->user()
+            );
+        } catch (FhirVersionConflictException $exception) {
+            return FhirResponse::operationOutcome(
+                'error',
+                'conflict',
+                $exception->getMessage(),
+                412
+            );
         }
-
-        $encounter = $this->service->update(
-            $encounter,
-            $request->all(),
-            $request->user()
-        );
 
         return FhirResponse::resource(
-            $encounter->resource,
+            $updated->resource,
             200,
             [
-                'ETag' => 'W/"' . $encounter->version_id . '"',
-                'Last-Modified' => $encounter->updated_at
-                    ->toRfc7231String(),
+                'ETag' => 'W/"' . $updated->version_id . '"',
+                'Last-Modified' => $updated->updated_at->toRfc7231String(),
             ]
         );
     }
+
 
     /**
      * Delete an Encounter.
@@ -635,7 +692,7 @@ class EncounterController extends Controller
 
         return $this->historyBundle($histories, $request);
     }
-    
+
 
     /**
      * Builds a FHIR history Bundle from paginated history records.
