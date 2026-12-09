@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\FhirEncounter;
 
 class FhirPatient extends Model
 {
@@ -51,5 +52,10 @@ class FhirPatient extends Model
     {
         return $this->practitioners()
             ->wherePivot('status', 'active');
+    }
+
+    public function encounters()
+    {
+        return $this->hasMany(FhirEncounter::class, 'patient_id');
     }
 }

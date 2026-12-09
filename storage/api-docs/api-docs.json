@@ -12,6 +12,233 @@
         }
     ],
     "paths": {
+        "/fhir/r4/encounter": {
+            "get": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Search Encounters",
+                "description": "Search Encounters.",
+                "operationId": "searchEncounters",
+                "parameters": [
+                    {
+                        "name": "subject",
+                        "in": "query",
+                        "description": "Patient reference, e.g. Patient/{id}",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Encounter status",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Encounter search results"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Create an Encounter",
+                "description": "Create an Encounter.",
+                "operationId": "createEncounter",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Encounter"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Encounter created"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/encounter/{id}": {
+            "get": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Retrieve an Encounter",
+                "description": "Retrieve an Encounter.",
+                "operationId": "showEncounter",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Encounter found"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Update an Encounter",
+                "description": "Update an Encounter.",
+                "operationId": "updateEncounter",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Encounter"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Encounter updated"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Encounter"
+                ],
+                "summary": "Delete an Encounter",
+                "description": "Delete an Encounter.",
+                "operationId": "deleteEncounter",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Encounter deleted"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/fhir/r4/observation": {
             "get": {
                 "tags": [
@@ -2436,6 +2663,161 @@
                 "type": "object",
                 "additionalProperties": true
             },
+            "Encounter": {
+                "description": "FHIR R4 Encounter resource",
+                "required": [
+                    "resourceType",
+                    "status",
+                    "class",
+                    "subject"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "Encounter"
+                    },
+                    "id": {
+                        "type": "string",
+                        "example": "12345678-1234-1234-1234-123456789012"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "in-progress",
+                        "enum": [
+                            "planned",
+                            "arrived",
+                            "triaged",
+                            "in-progress",
+                            "onleave",
+                            "finished",
+                            "cancelled",
+                            "entered-in-error",
+                            "unknown"
+                        ]
+                    },
+                    "class": {
+                        "required": [
+                            "code"
+                        ],
+                        "properties": {
+                            "system": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string",
+                                "example": "AMB"
+                            },
+                            "display": {
+                                "type": "string",
+                                "example": "ambulatory"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "subject": {
+                        "required": [
+                            "reference"
+                        ],
+                        "properties": {
+                            "reference": {
+                                "type": "string",
+                                "example": "Patient/123456"
+                            },
+                            "display": {
+                                "type": "string",
+                                "example": "John Doe"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "period": {
+                        "properties": {
+                            "start": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "end": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "reasonCode": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "participant": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "individual": {
+                                    "properties": {
+                                        "reference": {
+                                            "type": "string",
+                                            "example": "Practitioner/123456"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "serviceProvider": {
+                        "properties": {
+                            "reference": {
+                                "type": "string",
+                                "example": "Organization/123456"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "meta": {
+                        "properties": {
+                            "versionId": {
+                                "type": "string"
+                            },
+                            "lastUpdated": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object",
+                "example": {
+                    "resourceType": "Encounter",
+                    "status": "in-progress",
+                    "class": {
+                        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                        "code": "AMB",
+                        "display": "ambulatory"
+                    },
+                    "subject": {
+                        "reference": "Patient/123456"
+                    },
+                    "period": {
+                        "start": "2026-12-08T09:00:00Z"
+                    },
+                    "reasonCode": [
+                        {
+                            "text": "General medical consultation"
+                        }
+                    ]
+                }
+            },
             "HumanName": {
                 "properties": {
                     "use": {
@@ -3711,6 +4093,10 @@
         }
     },
     "tags": [
+        {
+            "name": "Encounter",
+            "description": "Encounter"
+        },
         {
             "name": "FHIR - Observation",
             "description": "FHIR - Observation"
