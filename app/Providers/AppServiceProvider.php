@@ -6,6 +6,8 @@ use Illuminate\Support\ServiceProvider;
 use App\Models\FhirObservation;
 use App\Policies\FhirObservationPolicy;
 use Illuminate\Support\Facades\Gate;
+use App\Models\FhirCondition;
+use App\Policies\ConditionPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,10 +30,9 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super-admin') ? true : null;
         });
 
-        Gate::policy(
-            FhirObservation::class,
-            FhirObservationPolicy::class
-        );
+        Gate::policy(FhirObservation::class, FhirObservationPolicy::class);
+
+        Gate::policy(FhirCondition::class, ConditionPolicy::class);
         //
     }
 }

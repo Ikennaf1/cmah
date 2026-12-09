@@ -12,6 +12,656 @@
         }
     ],
     "paths": {
+        "/fhir/r4/condition": {
+            "get": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Search Conditions",
+                "description": "Search and list Conditions.\r\n\r\nSupported parameters:\r\npatient, subject, encounter, clinical-status,\r\nverification-status, category, code, _count, _page.",
+                "operationId": "searchConditions",
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "query",
+                        "description": "Patient reference",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "subject",
+                        "in": "query",
+                        "description": "Subject reference",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "encounter",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "clinical-status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "verification-status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "Token search: system|code or code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Condition search results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "resourceType": {
+                                            "type": "string",
+                                            "example": "Bundle"
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "example": "searchset"
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "entry": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Create a Condition",
+                "description": "Creates a new FHIR R4 Condition resource for a Patient.",
+                "operationId": "createCondition",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Condition"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Condition created successfully",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the created Condition resource",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "ETag": {
+                                "description": "Version identifier",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"1\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification date",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Condition"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not authorized to create this Condition",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/condition/{id}": {
+            "get": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Read a Condition",
+                "description": "Retrieve a Condition by FHIR logical ID.",
+                "operationId": "readCondition",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Condition resource",
+                        "headers": {
+                            "ETag": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Last-Modified": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Condition"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Condition not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Update a Condition",
+                "description": "Update a Condition using optimistic concurrency control.",
+                "operationId": "updateCondition",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "If-Match",
+                        "in": "header",
+                        "description": "Expected resource version, e.g. W/\"1\"",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "W/\"1\""
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Condition"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Condition updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Condition"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid If-Match"
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Condition not found"
+                    },
+                    "412": {
+                        "description": "Version conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Delete a Condition",
+                "description": "Soft-delete a Condition.",
+                "operationId": "deleteCondition",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Condition deleted"
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Condition not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/condition/{id}/_history": {
+            "get": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Retrieve Condition version history",
+                "description": "Retrieve the version history of a Condition.",
+                "operationId": "conditionHistory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "description": "Only include versions recorded on or after this instant",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Condition history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "resourceType": {
+                                            "type": "string",
+                                            "example": "Bundle"
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "example": "history"
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "entry": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid history parameters"
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Condition not found"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/condition/{id}/_history/{versionId}": {
+            "get": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Retrieve a specific Condition version",
+                "description": "Retrieve a specific version of a Condition.",
+                "operationId": "readConditionVersion",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "versionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historical Condition resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Condition"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    },
+                    "404": {
+                        "description": "Version not found"
+                    },
+                    "410": {
+                        "description": "This resource version was deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/condition/_history": {
+            "get": {
+                "tags": [
+                    "Condition"
+                ],
+                "summary": "Retrieve history across Conditions",
+                "description": "Retrieve history across Conditions.",
+                "operationId": "conditionTypeHistory",
+                "parameters": [
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Condition type history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "resourceType": {
+                                            "type": "string",
+                                            "example": "Bundle"
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "example": "history"
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "entry": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid history parameters"
+                    },
+                    "401": {
+                        "description": "Authentication required"
+                    },
+                    "403": {
+                        "description": "Not authorized"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/fhir/r4/encounter": {
             "get": {
                 "tags": [
@@ -2807,6 +3457,211 @@
                 "type": "object",
                 "additionalProperties": true
             },
+            "Condition": {
+                "required": [
+                    "resourceType",
+                    "subject"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "Condition"
+                    },
+                    "id": {
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "clinicalStatus": {
+                        "properties": {
+                            "coding": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "system": {
+                                            "type": "string",
+                                            "example": "http://terminology.hl7.org/CodeSystem/condition-clinical"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "example": "active"
+                                        },
+                                        "display": {
+                                            "type": "string",
+                                            "example": "Active"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "verificationStatus": {
+                        "properties": {
+                            "coding": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "system": {
+                                            "type": "string",
+                                            "example": "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "example": "confirmed"
+                                        },
+                                        "display": {
+                                            "type": "string",
+                                            "example": "Confirmed"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "category": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "coding": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "system": {
+                                                "type": "string",
+                                                "example": "http://terminology.hl7.org/CodeSystem/condition-category"
+                                            },
+                                            "code": {
+                                                "type": "string",
+                                                "example": "problem-list-item"
+                                            },
+                                            "display": {
+                                                "type": "string",
+                                                "example": "Problem List Item"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "code": {
+                        "properties": {
+                            "coding": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "system": {
+                                            "type": "string",
+                                            "example": "http://snomed.info/sct"
+                                        },
+                                        "code": {
+                                            "type": "string",
+                                            "example": "44054006"
+                                        },
+                                        "display": {
+                                            "type": "string",
+                                            "example": "Diabetes mellitus type 2"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "text": {
+                                "type": "string",
+                                "example": "Type 2 diabetes mellitus"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "subject": {
+                        "required": [
+                            "reference"
+                        ],
+                        "properties": {
+                            "reference": {
+                                "type": "string",
+                                "example": "Patient/550e8400-e29b-41d4-a716-446655440001"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "encounter": {
+                        "properties": {
+                            "reference": {
+                                "type": "string",
+                                "example": "Encounter/550e8400-e29b-41d4-a716-446655440002"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "onsetDateTime": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T10:00:00+01:00"
+                    },
+                    "recordedDate": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-30T10:30:00+01:00"
+                    }
+                },
+                "type": "object",
+                "example": {
+                    "resourceType": "Condition",
+                    "clinicalStatus": {
+                        "coding": [
+                            {
+                                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                                "code": "active",
+                                "display": "Active"
+                            }
+                        ]
+                    },
+                    "verificationStatus": {
+                        "coding": [
+                            {
+                                "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                                "code": "confirmed",
+                                "display": "Confirmed"
+                            }
+                        ]
+                    },
+                    "category": [
+                        {
+                            "coding": [
+                                {
+                                    "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                                    "code": "problem-list-item",
+                                    "display": "Problem List Item"
+                                }
+                            ]
+                        }
+                    ],
+                    "code": {
+                        "coding": [
+                            {
+                                "system": "http://snomed.info/sct",
+                                "code": "44054006",
+                                "display": "Diabetes mellitus type 2"
+                            }
+                        ],
+                        "text": "Type 2 diabetes mellitus"
+                    },
+                    "subject": {
+                        "reference": "Patient/550e8400-e29b-41d4-a716-446655440001"
+                    },
+                    "encounter": {
+                        "reference": "Encounter/550e8400-e29b-41d4-a716-446655440002"
+                    },
+                    "onsetDateTime": "2026-11-30T10:00:00+01:00",
+                    "recordedDate": "2026-11-30T10:30:00+01:00"
+                }
+            },
             "ContactPoint": {
                 "properties": {
                     "system": {
@@ -4311,6 +5166,10 @@
         }
     },
     "tags": [
+        {
+            "name": "Condition",
+            "description": "Condition"
+        },
         {
             "name": "Encounter",
             "description": "Encounter"

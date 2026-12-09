@@ -5,7 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\FhirPractitioner;
 use App\Models\FhirEncounter;
+use App\Models\FhirCondition;
 
 class FhirPatient extends Model
 {
@@ -57,5 +60,10 @@ class FhirPatient extends Model
     public function encounters()
     {
         return $this->hasMany(FhirEncounter::class, 'patient_id');
+    }
+
+    public function conditions()
+    {
+        return $this->hasMany(FhirCondition::class, 'patient_id');
     }
 }
