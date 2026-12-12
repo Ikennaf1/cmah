@@ -12,10 +12,817 @@
         }
     ],
     "paths": {
+        "/fhir/r4/appointment": {
+            "get": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Search Appointments",
+                "description": "Searches Appointments using supported FHIR search parameters.",
+                "operationId": "searchAppointments",
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "query",
+                        "description": "Patient reference",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Patient/PATIENT-FHIR-ID"
+                    },
+                    {
+                        "name": "practitioner",
+                        "in": "query",
+                        "description": "Practitioner reference",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Practitioner/PRACTITIONER-FHIR-ID"
+                    },
+                    {
+                        "name": "actor",
+                        "in": "query",
+                        "description": "Patient or Practitioner participant reference",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Patient/PATIENT-FHIR-ID"
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Appointment status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "proposed",
+                                "pending",
+                                "booked",
+                                "arrived",
+                                "fulfilled",
+                                "cancelled",
+                                "noshow",
+                                "entered-in-error",
+                                "checked-in",
+                                "waitlist"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Appointment start date (YYYY-MM-DD)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of results",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Appointment search results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Create an Appointment",
+                "description": "Creates a FHIR R4 Appointment involving one Patient and one Practitioner.",
+                "operationId": "createAppointment",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Appointment"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Appointment created successfully",
+                        "headers": {
+                            "Location": {
+                                "description": "Created Appointment version URL",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "ETag": {
+                                "description": "Appointment version identifier",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"1\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "description": "Last modification timestamp",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not authorized to create this Appointment",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid Appointment resource or participant reference",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/appointment/{id}": {
+            "get": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Retrieve an Appointment",
+                "description": "Retrieve an Appointment.",
+                "operationId": "showAppointment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Appointment FHIR logical ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Appointment resource",
+                        "headers": {
+                            "ETag": {
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"1\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Update an Appointment",
+                "description": "Updates an Appointment using optimistic version control.",
+                "operationId": "updateAppointment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Appointment FHIR logical ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "If-Match",
+                        "in": "header",
+                        "description": "Current weak ETag of the Appointment",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "W/\"1\""
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Appointment"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Appointment updated successfully",
+                        "headers": {
+                            "ETag": {
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"2\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid If-Match header",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "412": {
+                        "description": "Appointment version conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Delete an Appointment",
+                "description": "Soft-deletes an Appointment and records its deletion history.",
+                "operationId": "deleteAppointment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Appointment FHIR logical ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "If-Match",
+                        "in": "header",
+                        "description": "Current weak ETag of the Appointment",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "W/\"2\""
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Appointment deleted successfully"
+                    },
+                    "400": {
+                        "description": "Missing or invalid If-Match header",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "412": {
+                        "description": "Appointment version conflict",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/appointment/{id}/_history": {
+            "get": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Retrieve Appointment history",
+                "description": "Returns all recorded versions of a specific Appointment.",
+                "operationId": "appointmentHistory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Appointment FHIR logical ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "description": "Return history entries recorded on or after this date-time",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of history entries",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Appointment history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/a4/Appointment/{id}/_history/{versionId}": {
+            "get": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Retrieve a specific Appointment version",
+                "description": "Returns a particular historical version of an Appointment.",
+                "operationId": "appointmentVersionHistory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Appointment FHIR logical ID",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "versionId",
+                        "in": "path",
+                        "description": "Appointment version number",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historical Appointment resource",
+                        "headers": {
+                            "ETag": {
+                                "schema": {
+                                    "type": "string",
+                                    "example": "W/\"1\""
+                                }
+                            },
+                            "Last-Modified": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Content-Location": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Appointment or version not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "410": {
+                        "description": "The requested version represents a deleted resource",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/fhir/r4/appointment/_history": {
+            "get": {
+                "tags": [
+                    "FHIR - Appointment"
+                ],
+                "summary": "Retrieve Appointment type history",
+                "description": "Returns version history across all accessible Appointment resources.",
+                "operationId": "appointmentTypeHistory",
+                "parameters": [
+                    {
+                        "name": "_since",
+                        "in": "query",
+                        "description": "Return history entries recorded on or after this date-time",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "_count",
+                        "in": "query",
+                        "description": "Maximum number of history entries",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Appointment history Bundle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Bundle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OperationOutcome"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
         "/fhir/r4/condition": {
             "get": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Search Conditions",
                 "description": "Search and list Conditions.\r\n\r\nSupported parameters:\r\npatient, subject, encounter, clinical-status,\r\nverification-status, category, code, _count, _page.",
@@ -144,7 +951,7 @@
             },
             "post": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Create a Condition",
                 "description": "Creates a new FHIR R4 Condition resource for a Patient.",
@@ -232,7 +1039,7 @@
         "/fhir/r4/condition/{id}": {
             "get": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Read a Condition",
                 "description": "Retrieve a Condition by FHIR logical ID.",
@@ -288,7 +1095,7 @@
             },
             "put": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Update a Condition",
                 "description": "Update a Condition using optimistic concurrency control.",
@@ -375,7 +1182,7 @@
             },
             "delete": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Delete a Condition",
                 "description": "Soft-delete a Condition.",
@@ -414,7 +1221,7 @@
         "/fhir/r4/condition/{id}/_history": {
             "get": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Retrieve Condition version history",
                 "description": "Retrieve the version history of a Condition.",
@@ -515,7 +1322,7 @@
         "/fhir/r4/condition/{id}/_history/{versionId}": {
             "get": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Retrieve a specific Condition version",
                 "description": "Retrieve a specific version of a Condition.",
@@ -580,7 +1387,7 @@
         "/fhir/r4/condition/_history": {
             "get": {
                 "tags": [
-                    "Condition"
+                    "FHIR - Condition"
                 ],
                 "summary": "Retrieve history across Conditions",
                 "description": "Retrieve history across Conditions.",
@@ -665,7 +1472,7 @@
         "/fhir/r4/encounter": {
             "get": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Search Encounters",
                 "description": "Search Encounters.",
@@ -727,7 +1534,7 @@
             },
             "post": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Create an Encounter",
                 "description": "Create an Encounter.",
@@ -766,7 +1573,7 @@
         "/fhir/r4/encounter/{id}": {
             "get": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Retrieve an Encounter",
                 "description": "Retrieve an Encounter.",
@@ -803,7 +1610,7 @@
             },
             "put": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Update an Encounter",
                 "description": "Update an Encounter.",
@@ -870,7 +1677,7 @@
             },
             "delete": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Delete an Encounter",
                 "description": "Delete an Encounter.",
@@ -909,7 +1716,7 @@
         "/fhir/r4/encounter/{id}/_history": {
             "get": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Get Encounter version history",
                 "description": "Returns the version history of a specific Encounter as a FHIR history Bundle.",
@@ -979,7 +1786,7 @@
         "/fhir/r4/encounter/{id}/_history/{versionId}": {
             "get": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Get a specific Encounter version",
                 "description": "Returns a specific historical version of an Encounter.",
@@ -1053,7 +1860,7 @@
         "/fhir/r4/encounter/_history": {
             "get": {
                 "tags": [
-                    "Encounter"
+                    "FHIR - Encounter"
                 ],
                 "summary": "Get Encounter type history",
                 "description": "Returns history entries for Encounter resources accessible to the authenticated user.",
@@ -3026,6 +3833,259 @@
                 },
                 "type": "object",
                 "additionalProperties": true
+            },
+            "Appointment": {
+                "required": [
+                    "resourceType",
+                    "status",
+                    "participant"
+                ],
+                "properties": {
+                    "resourceType": {
+                        "type": "string",
+                        "example": "Appointment"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "meta": {
+                        "properties": {
+                            "versionId": {
+                                "type": "string",
+                                "example": "1"
+                            },
+                            "lastUpdated": {
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2026-12-10T10:00:00+01:00"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "identifier": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "system": {
+                                    "type": "string",
+                                    "example": "https://example.com/appointments"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "example": "APT-001"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "booked",
+                        "enum": [
+                            "proposed",
+                            "pending",
+                            "booked",
+                            "arrived",
+                            "fulfilled",
+                            "cancelled",
+                            "noshow",
+                            "entered-in-error",
+                            "checked-in",
+                            "waitlist"
+                        ]
+                    },
+                    "cancelationReason": {
+                        "properties": {
+                            "coding": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "system": {
+                                            "type": "string"
+                                        },
+                                        "code": {
+                                            "type": "string"
+                                        },
+                                        "display": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "text": {
+                                "type": "string",
+                                "example": "Patient requested cancellation"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "serviceCategory": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "serviceType": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "specialty": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "appointmentType": {
+                        "$ref": "#/components/schemas/CodeableConcept"
+                    },
+                    "reasonCode": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CodeableConcept"
+                        }
+                    },
+                    "reasonReference": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "General medical consultation"
+                    },
+                    "supportingInformation": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Reference"
+                        }
+                    },
+                    "start": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-15T10:00:00+01:00"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-15T10:30:00+01:00"
+                    },
+                    "minutesDuration": {
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-10T09:00:00+01:00"
+                    },
+                    "comment": {
+                        "type": "string",
+                        "example": "Please arrive 10 minutes early."
+                    },
+                    "patientInstruction": {
+                        "type": "string",
+                        "example": "Bring previous medical records."
+                    },
+                    "participant": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "actor",
+                                "status"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CodeableConcept"
+                                    }
+                                },
+                                "actor": {
+                                    "required": [
+                                        "reference"
+                                    ],
+                                    "properties": {
+                                        "reference": {
+                                            "type": "string",
+                                            "example": "Patient/550e8400-e29b-41d4-a716-446655440001"
+                                        },
+                                        "display": {
+                                            "type": "string",
+                                            "example": "John Doe"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "required": {
+                                    "type": "string",
+                                    "example": "required",
+                                    "enum": [
+                                        "required",
+                                        "optional",
+                                        "information-only"
+                                    ]
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "example": "accepted",
+                                    "enum": [
+                                        "accepted",
+                                        "declined",
+                                        "tentative",
+                                        "needs-action"
+                                    ]
+                                },
+                                "period": {
+                                    "$ref": "#/components/schemas/Period"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2
+                    },
+                    "requestedPeriod": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Period"
+                        }
+                    }
+                },
+                "type": "object",
+                "example": {
+                    "resourceType": "Appointment",
+                    "status": "booked",
+                    "start": "2026-12-15T10:00:00+01:00",
+                    "end": "2026-12-15T10:30:00+01:00",
+                    "minutesDuration": 30,
+                    "description": "General medical consultation",
+                    "participant": [
+                        {
+                            "actor": {
+                                "reference": "Patient/YOUR-PATIENT-FHIR-ID"
+                            },
+                            "required": "required",
+                            "status": "accepted"
+                        },
+                        {
+                            "actor": {
+                                "reference": "Practitioner/YOUR-PRACTITIONER-FHIR-ID"
+                            },
+                            "required": "required",
+                            "status": "accepted"
+                        }
+                    ]
+                }
             },
             "Attachment": {
                 "properties": {
@@ -5167,12 +6227,16 @@
     },
     "tags": [
         {
-            "name": "Condition",
-            "description": "Condition"
+            "name": "FHIR - Appointment",
+            "description": "FHIR - Appointment"
         },
         {
-            "name": "Encounter",
-            "description": "Encounter"
+            "name": "FHIR - Condition",
+            "description": "FHIR - Condition"
+        },
+        {
+            "name": "FHIR - Encounter",
+            "description": "FHIR - Encounter"
         },
         {
             "name": "FHIR - Observation",

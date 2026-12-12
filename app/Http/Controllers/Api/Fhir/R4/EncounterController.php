@@ -28,7 +28,7 @@ class EncounterController extends Controller
         operationId: 'searchEncounters',
         summary: 'Search Encounters',
         security: [['BearerAuth' => []]],
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         parameters: [
             new OA\Parameter(
                 name: 'subject',
@@ -161,7 +161,7 @@ class EncounterController extends Controller
         operationId: 'createEncounter',
         summary: 'Create an Encounter',
         security: [['BearerAuth' => []]],
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -222,7 +222,7 @@ class EncounterController extends Controller
         operationId: 'showEncounter',
         summary: 'Retrieve an Encounter',
         security: [['BearerAuth' => []]],
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -262,7 +262,7 @@ class EncounterController extends Controller
         operationId: 'updateEncounter',
         summary: 'Update an Encounter',
         security: [['BearerAuth' => []]],
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -393,7 +393,7 @@ class EncounterController extends Controller
         operationId: 'deleteEncounter',
         summary: 'Delete an Encounter',
         security: [['BearerAuth' => []]],
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -429,7 +429,7 @@ class EncounterController extends Controller
         operationId: 'encounterInstanceHistory',
         summary: 'Get Encounter version history',
         description: 'Returns the version history of a specific Encounter as a FHIR history Bundle.',
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         security: [['BearerAuth' => []]],
         parameters: [
             new OA\Parameter(
@@ -508,7 +508,7 @@ class EncounterController extends Controller
         operationId: 'encounterVersionRead',
         summary: 'Get a specific Encounter version',
         description: 'Returns a specific historical version of an Encounter.',
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         security: [['BearerAuth' => []]],
         parameters: [
             new OA\Parameter(
@@ -609,7 +609,7 @@ class EncounterController extends Controller
         operationId: 'encounterSystemHistory',
         summary: 'Get Encounter type history',
         description: 'Returns history entries for Encounter resources accessible to the authenticated user.',
-        tags: ['Encounter'],
+        tags: ['FHIR - Encounter'],
         security: [['BearerAuth' => []]],
         parameters: [
             new OA\Parameter(

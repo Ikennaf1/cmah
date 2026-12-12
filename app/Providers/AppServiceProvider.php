@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use App\Models\FhirObservation;
 use App\Policies\FhirObservationPolicy;
-use Illuminate\Support\Facades\Gate;
 use App\Models\FhirCondition;
 use App\Policies\ConditionPolicy;
+use App\Models\FhirAppointment;
+use App\Policies\AppointmentPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FhirObservation::class, FhirObservationPolicy::class);
 
         Gate::policy(FhirCondition::class, ConditionPolicy::class);
+
+        Gate::policy(FhirAppointment::class, AppointmentPolicy::class);
         //
     }
 }

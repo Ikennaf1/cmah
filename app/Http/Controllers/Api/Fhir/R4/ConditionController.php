@@ -28,7 +28,7 @@ class ConditionController extends Controller
     #[OA\Get(
         path: '/fhir/r4/condition',
         operationId: 'searchConditions',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Search Conditions',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -305,7 +305,7 @@ class ConditionController extends Controller
         operationId: 'createCondition',
         summary: 'Create a Condition',
         description: 'Creates a new FHIR R4 Condition resource for a Patient.',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         security: [['BearerAuth' => []]],
         requestBody: new OA\RequestBody(
             required: true,
@@ -442,7 +442,7 @@ class ConditionController extends Controller
     #[OA\Get(
         path: '/fhir/r4/condition/{id}',
         operationId: 'readCondition',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Read a Condition',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -505,7 +505,7 @@ class ConditionController extends Controller
     #[OA\Put(
         path: '/fhir/r4/condition/{id}',
         operationId: 'updateCondition',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Update a Condition',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -690,7 +690,7 @@ class ConditionController extends Controller
     #[OA\Delete(
         path: '/fhir/r4/condition/{id}',
         operationId: 'deleteCondition',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Delete a Condition',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -815,7 +815,7 @@ class ConditionController extends Controller
     #[OA\Get(
         path: '/fhir/r4/condition/{id}/_history',
         operationId: 'conditionHistory',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Retrieve Condition version history',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -917,7 +917,7 @@ class ConditionController extends Controller
     #[OA\Get(
         path: '/fhir/r4/condition/{id}/_history/{versionId}',
         operationId: 'readConditionVersion',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Retrieve a specific Condition version',
         security: [['BearerAuth' => []]],
         parameters: [
@@ -1008,7 +1008,7 @@ class ConditionController extends Controller
     #[OA\Get(
         path: '/fhir/r4/condition/_history',
         operationId: 'conditionTypeHistory',
-        tags: ['Condition'],
+        tags: ['FHIR - Condition'],
         summary: 'Retrieve history across Conditions',
         security: [['BearerAuth' => []]],
         parameters: [
