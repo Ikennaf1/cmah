@@ -24,6 +24,16 @@ return new class extends Migration
             $table->json('resource');
 
             $table->unsignedInteger('version_id')->default(1);
+            
+            $table->dateTime('start_at')->nullable();
+            $table->dateTime('end_at')->nullable();
+
+            $table->string('schedule_status', 30)->nullable();
+
+            $table->index(
+                ['practitioner_id', 'schedule_status', 'start_at', 'end_at'],
+                'appointments_schedule_conflict_index'
+            );
 
             $table->foreignId('created_by')
                 ->nullable()

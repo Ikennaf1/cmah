@@ -16,8 +16,8 @@ class RolesAndPermissionsSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Create super admin role
-        $role = Role::findOrCreate(['name' => 'super-admin']);
-        $role = Role::findOrCreate(['name' => 'admin']);
+        $role = Role::findOrCreate('super-admin');
+        $role = Role::findOrCreate('admin');
 
         // Create permissions
         // Permission::create(['name' => 'edit articles']);

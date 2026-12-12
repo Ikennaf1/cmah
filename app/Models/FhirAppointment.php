@@ -18,11 +18,16 @@ class FhirAppointment extends Model
         'resource',
         'version_id',
         'created_by',
+        'start_at',
+        'end_at',
+        'schedule_status',
     ];
 
     protected $casts = [
         'resource' => 'array',
         'version_id' => 'integer',
+        'start_at' => 'immutable_datetime',
+        'end_at' => 'immutable_datetime',
     ];
 
     public function patient(): BelongsTo
