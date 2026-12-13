@@ -10,6 +10,8 @@ use App\Models\FhirCondition;
 use App\Policies\ConditionPolicy;
 use App\Models\FhirAppointment;
 use App\Policies\AppointmentPolicy;
+use App\Models\FhirMedicationRequest;
+use App\Policies\MedicationRequestPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FhirCondition::class, ConditionPolicy::class);
 
         Gate::policy(FhirAppointment::class, AppointmentPolicy::class);
+
+        Gate::policy(FhirMedicationRequest::class, MedicationRequestPolicy::class);
         //
     }
 }
