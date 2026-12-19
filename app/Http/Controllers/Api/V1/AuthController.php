@@ -148,7 +148,7 @@ class AuthController extends Controller
         );
 
         return $this->response('Login successful.', [
-            'user' => $user,
+            'user' => $user->profile,
             'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
         ]);
@@ -246,7 +246,7 @@ class AuthController extends Controller
     {
         return $this->response(
             'Authenticated user retrieved successfully.',
-            $request->user()
+            $request->user()->profile
         );
     }
 
@@ -299,6 +299,7 @@ class AuthController extends Controller
         }
 
         $user->update($validated);
+        $user = $user->fresh();
 
         if ($emailChanged) {
             $user->sendEmailVerificationNotification();
@@ -306,7 +307,7 @@ class AuthController extends Controller
 
         return $this->response(
             'Profile updated successfully.',
-            $user->fresh()
+            $user->profile
         );
     }
 

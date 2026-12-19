@@ -46,4 +46,26 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasOne(FhirPractitioner::class, 'user_id');
     }
+
+    public function getProfileAttribute(): array
+    {
+        $this->loadMissing(['roles', 'permissions', 'practitioner']);
+
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'email_verified_at' => $this->email_verified_at,
+            'roles' => $this->getRoleNames()->values(),
+            'permissions' => $this->getAllPermissions()
+                ->pluck('name')
+                ->values(),
+            'practitioner' => $this->practitioner
+                ? [
+                    'id' => $this->practitioner->id,
+                    'fhir_id' => $this->practitioner->fhir_id,
+                ]
+                : null,
+        ];
+    }
 }
