@@ -18,6 +18,15 @@ class RolesAndPermissionsSeeder extends Seeder
         // Create super admin role
         $role = Role::findOrCreate('super-admin');
         $role = Role::findOrCreate('admin');
+        $role = Role::findOrCreate('doctor');
+        $role = Role::findOrCreate('nurse');
+        $role = Role::findOrCreate('specialist');
+        $role = Role::findOrCreate('pharmacist');
+        $role = Role::findOrCreate('lab-technician');
+        $role = Role::findOrCreate('radiologist');
+        $role = Role::findOrCreate('accountant');
+        $role = Role::findOrCreate('store-keeper');
+        $role = Role::findOrCreate('receptionist');
 
         // Create permissions
         // Permission::create(['name' => 'edit articles']);

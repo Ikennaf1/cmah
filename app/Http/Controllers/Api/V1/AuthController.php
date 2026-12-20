@@ -77,20 +77,22 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
+            // 'approval_status' => 'pending',
         ]);
 
         event(new Registered($user));
 
-        $token = $user->createToken(
-            $request->input('device_name', 'api-client'),
-            ['*'],
-            now()->addDays(30)
-        );
+        // $token = $user->createToken(
+        //     $request->input('device_name', 'api-client'),
+        //     ['*'],
+        //     now()->addDays(30)
+        // );
 
         return $this->response('Registration successful.', [
-            'user' => $user,
-            'token' => $token->plainTextToken,
-            'token_type' => 'Bearer',
+            'user' => $user->profile,
+            'approval_status' => 'pending',
+            // 'token' => $token->plainTextToken,
+            // 'token_type' => 'Bearer',
         ], 201);
     }
 
@@ -138,6 +140,22 @@ class AuthController extends Controller
                 'Invalid email or password.',
                 null,
                 401
+            );
+        }
+
+        if ($user->approval_status === 'pending') {
+            return $this->response(
+                'Your account is awaiting administrator approval.',
+                null,
+                403
+            );
+        }
+
+        if ($user->approval_status === 'rejected') {
+            return $this->response(
+                'Your registration was not approved. Please contact the administrator.',
+                null,
+                403
             );
         }
 

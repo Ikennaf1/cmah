@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super-admin') ? true : null;
         });
 
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole('admin') ? true : null;
+        });
+
         Gate::policy(FhirObservation::class, FhirObservationPolicy::class);
 
         Gate::policy(FhirCondition::class, ConditionPolicy::class);

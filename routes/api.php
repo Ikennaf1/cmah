@@ -72,6 +72,7 @@ Route::prefix('v1/auth')->group(function () {
 
 });
 
+require __DIR__.'/roles_and_approvals.php';
 
 require __DIR__.'/fhir_r4_patient.php';
 require __DIR__.'/fhir_r4_practitioner.php';
