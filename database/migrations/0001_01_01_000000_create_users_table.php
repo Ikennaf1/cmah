@@ -19,6 +19,7 @@ return new class extends Migration
             $table->enum('approval_status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->dateTime('approved_at')->nullable();
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('account_status', 20)->default('active')->index();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();

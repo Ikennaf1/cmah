@@ -159,6 +159,14 @@ class AuthController extends Controller
             );
         }
 
+        if (!$user->isActive()) {
+            return $this->response(
+                'Your account has been deactivated. Please contact the administrator.',
+                null,
+                403
+            );
+        }
+
         $token = $user->createToken(
             $validated['device_name'] ?? 'api-client',
             ['*'],

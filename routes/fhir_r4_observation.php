@@ -2,9 +2,10 @@
 
 use App\Http\Controllers\Api\Fhir\R4\ObservationController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\EnsureAccountIsActive;
 
 Route::prefix('fhir/r4')
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', EnsureAccountIsActive::class])
     ->group(function () {
     Route::get('/observation', [ObservationController::class, 'index']);
 

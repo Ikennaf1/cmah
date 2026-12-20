@@ -4,9 +4,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\Fhir\R4\FhirPractitionerPatientController;
+use App\Http\Middleware\EnsureAccountIsActive;
 
 Route::prefix('fhir/r4')
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', EnsureAccountIsActive::class])
     ->group(function () {
 
     // Existing FHIR routes...

@@ -20,12 +20,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public const APPROVAL_PENDING = 'pending';
     public const APPROVAL_APPROVED = 'approved';
     public const APPROVAL_REJECTED = 'rejected';
+    public const ACCOUNT_ACTIVE = 'active';
+    public const ACCOUNT_INACTIVE = 'inactive';
 
     protected $fillable = [
         'name',
         'email',
         'password',
         'approval_status',
+        'account_status',
     ];
 
     protected $hidden = [
@@ -64,6 +67,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->approval_status === self::APPROVAL_APPROVED;
     }
 
+    public function isActive(): bool
+    {
+        return $this->account_status === self::ACCOUNT_ACTIVE;
+    }
+
+    public function isInactive(): bool
+    {
+        return $this->account_status === self::ACCOUNT_INACTIVE;
+    }
+
     public function getProfileAttribute(): array
     {
         $this->loadMissing(['roles', 'permissions', 'practitioner']);
@@ -74,6 +87,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email' => $this->email,
             'email_verified_at' => $this->email_verified_at,
             'approval_status' => $this->approval_status,
+            'account_status' => $this->account_status,
             'approved_at' => $this->approved_at,
             'roles' => $this->getRoleNames()->values(),
             'permissions' => $this->getAllPermissions()

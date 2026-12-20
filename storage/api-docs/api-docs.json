@@ -4821,6 +4821,488 @@
                     }
                 ]
             }
+        },
+        "/v1/admin/staff": {
+            "get": {
+                "tags": [
+                    "Staff Management"
+                ],
+                "summary": "List approved staff accounts",
+                "description": "Retrieves paginated approved staff accounts. Supports searching by name or email, filtering by role and account status. Admins cannot view administrator accounts. Super-admins can view administrator accounts. Super-admin accounts are excluded.",
+                "operationId": "listApprovedStaff",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search staff by name or email address",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "John",
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "description": "Filter staff by assigned role",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "doctor"
+                        }
+                    },
+                    {
+                        "name": "account_status",
+                        "in": "query",
+                        "description": "Filter by account status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "active",
+                            "enum": [
+                                "active",
+                                "inactive"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of records per page (1–100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagination page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Staff accounts retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Staff accounts retrieved successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 15
+                                                            },
+                                                            "name": {
+                                                                "type": "string",
+                                                                "example": "John Doe"
+                                                            },
+                                                            "email": {
+                                                                "type": "string",
+                                                                "format": "email",
+                                                                "example": "john@example.com"
+                                                            },
+                                                            "approval_status": {
+                                                                "type": "string",
+                                                                "example": "approved"
+                                                            },
+                                                            "account_status": {
+                                                                "type": "string",
+                                                                "example": "active",
+                                                                "enum": [
+                                                                    "active",
+                                                                    "inactive"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string",
+                                                                "format": "date-time"
+                                                            },
+                                                            "roles": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer",
+                                                                            "example": 2
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string",
+                                                                            "example": "doctor"
+                                                                        }
+                                                                    },
+                                                                    "type": "object"
+                                                                }
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "first_page_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "from": {
+                                                    "type": "integer",
+                                                    "nullable": true
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "last_page_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "next_page_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "path": {
+                                                    "type": "string"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "prev_page_url": {
+                                                    "type": "string",
+                                                    "nullable": true
+                                                },
+                                                "to": {
+                                                    "type": "integer",
+                                                    "nullable": true
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 32
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "User does not have administrator privileges"
+                    },
+                    "422": {
+                        "description": "Validation failed"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/staff/{id}/role": {
+            "put": {
+                "tags": [
+                    "Staff Management"
+                ],
+                "summary": "Change a staff member role",
+                "description": "Replaces the staff member current role with the selected role. Admins can assign ordinary staff roles. Only super-admins can assign the admin role. Super-admin accounts cannot be managed, and users cannot change their own roles.",
+                "operationId": "updateStaffRole",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the staff account",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "role"
+                                ],
+                                "properties": {
+                                    "role": {
+                                        "description": "Existing role under the web guard",
+                                        "type": "string",
+                                        "example": "nurse"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Staff role updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Staff role updated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "John Doe"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "format": "email",
+                                                    "example": "john@example.com"
+                                                },
+                                                "approval_status": {
+                                                    "type": "string",
+                                                    "example": "approved"
+                                                },
+                                                "account_status": {
+                                                    "type": "string",
+                                                    "example": "active",
+                                                    "enum": [
+                                                        "active",
+                                                        "inactive"
+                                                    ]
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "nurse"
+                                                    ]
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": []
+                                                },
+                                                "practitioner": {
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Insufficient privileges, attempting to manage a super-admin, or attempting to change own role"
+                    },
+                    "404": {
+                        "description": "Staff account not found"
+                    },
+                    "422": {
+                        "description": "Invalid role or account is not approved"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/staff/{id}/deactivate": {
+            "post": {
+                "tags": [
+                    "Staff Management"
+                ],
+                "summary": "Deactivate a staff account",
+                "description": "Marks an approved staff account as inactive and revokes all its Sanctum access tokens. The account, assigned role and approval history are retained. Admins can deactivate ordinary staff; only super-admins can deactivate administrator accounts. Super-admin accounts cannot be deactivated through this endpoint.",
+                "operationId": "deactivateStaffAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the staff account",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Staff account deactivated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Staff account deactivated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "account_status": {
+                                                    "type": "string",
+                                                    "example": "inactive",
+                                                    "enum": [
+                                                        "inactive"
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Insufficient privileges, attempting to deactivate a super-admin, or attempting to deactivate own account"
+                    },
+                    "404": {
+                        "description": "Staff account not found"
+                    },
+                    "409": {
+                        "description": "Staff account is already inactive"
+                    },
+                    "422": {
+                        "description": "Account is not approved"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/v1/admin/staff/{id}/reactivate": {
+            "post": {
+                "tags": [
+                    "Staff Management"
+                ],
+                "summary": "Reactivate a staff account",
+                "description": "Restores an inactive approved staff account by changing its account status to active. The existing assigned role and approval history are retained. Admins can reactivate ordinary staff; only super-admins can reactivate administrator accounts. Super-admin accounts cannot be managed through this endpoint.",
+                "operationId": "reactivateStaffAccount",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID of the staff account",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Staff account reactivated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Staff account reactivated successfully."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "account_status": {
+                                                    "type": "string",
+                                                    "example": "active",
+                                                    "enum": [
+                                                        "active"
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Insufficient privileges or attempting to manage a super-admin account"
+                    },
+                    "404": {
+                        "description": "Staff account not found"
+                    },
+                    "409": {
+                        "description": "Staff account is already active"
+                    },
+                    "422": {
+                        "description": "Account is not approved"
+                    }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -7355,6 +7837,10 @@
         {
             "name": "User Registrations",
             "description": "User Registrations"
+        },
+        {
+            "name": "Staff Management",
+            "description": "Staff Management"
         }
     ]
 }

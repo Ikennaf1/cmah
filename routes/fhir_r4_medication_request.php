@@ -2,9 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Fhir\R4\MedicationRequestController;
+use App\Http\Middleware\EnsureAccountIsActive;
 
 Route::prefix('fhir/r4/medication-request')
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', EnsureAccountIsActive::class])
     ->group(function () {
 
     Route::get('/_history', [MedicationRequestController::class, 'typeHistory']);
