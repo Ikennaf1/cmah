@@ -41,7 +41,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/register',
+        path: '/auth/register',
         summary: 'Register a user',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -102,7 +102,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/login',
+        path: '/auth/login',
         summary: 'Login a user',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -186,7 +186,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/logout',
+        path: '/auth/logout',
         summary: 'Logout a user',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -219,7 +219,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/logout-all',
+        path: '/auth/logout-all',
         summary: 'Logout user in all devices',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -254,7 +254,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Get(
-        path: '/v1/auth/me',
+        path: '/auth/me',
         summary: 'User - My profile',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -282,7 +282,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Put(
-        path: '/v1/auth/profile',
+        path: '/auth/profile',
         summary: 'User update profile',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -344,7 +344,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Put(
-        path: '/v1/auth/change-password',
+        path: '/auth/change-password',
         summary: 'User change password',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -417,7 +417,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/forgot-password',
+        path: '/auth/forgot-password',
         summary: 'If the account exists, a password reset link has been sent.',
         tags: ['User'],
         security: [['BearerAuth' => []]],
@@ -469,7 +469,7 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
     #[OA\Post(
-        path: '/v1/auth/reset-password',
+        path: '/auth/reset-password',
         summary: 'Password reset successfully. Please log in again.',
         tags: ['User'],
         security: [['BearerAuth' => []]],

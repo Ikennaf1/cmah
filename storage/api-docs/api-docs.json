@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "/api",
+            "url": "/api/v1",
             "description": "FHIR R4 API"
         }
     ],
@@ -4134,13 +4134,13 @@
                 ]
             }
         },
-        "/v1/auth/register": {
+        "/auth/register": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Register a user",
-                "operationId": "58fb87dce972174198f99707c002431d",
+                "operationId": "8f20688904ee49d0d8739eeb08faf0b1",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4170,13 +4170,13 @@
                 ]
             }
         },
-        "/v1/auth/login": {
+        "/auth/login": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Login a user",
-                "operationId": "3ff5fdf1e87b064055e72ef143ecc7c5",
+                "operationId": "985cd5203e2d0a820e113f2f4fdb2847",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4206,13 +4206,13 @@
                 ]
             }
         },
-        "/v1/auth/logout": {
+        "/auth/logout": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Logout a user",
-                "operationId": "5df06d8bf07ab28923f168580a1b2323",
+                "operationId": "a05022a34eef599e04fb0a5254375b84",
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -4242,13 +4242,13 @@
                 ]
             }
         },
-        "/v1/auth/logout-all": {
+        "/auth/logout-all": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Logout user in all devices",
-                "operationId": "cca08d7b5767a6d410a59205677afca4",
+                "operationId": "0e42e4a7be653e46c3c646336a386fa7",
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -4278,13 +4278,13 @@
                 ]
             }
         },
-        "/v1/auth/me": {
+        "/auth/me": {
             "get": {
                 "tags": [
                     "User"
                 ],
                 "summary": "User - My profile",
-                "operationId": "43b10aadfac909e8840e7bd830e76590",
+                "operationId": "e339e0e74860c0647fd1d41bbbbc13b2",
                 "responses": {
                     "200": {
                         "description": "User information retrieved successfully",
@@ -4304,13 +4304,13 @@
                 ]
             }
         },
-        "/v1/auth/profile": {
+        "/auth/profile": {
             "put": {
                 "tags": [
                     "User"
                 ],
                 "summary": "User update profile",
-                "operationId": "00f5e5063b14edc502983c5e3b1b84d8",
+                "operationId": "8ae8865c5f311d02651165a308c73fce",
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -4340,13 +4340,13 @@
                 ]
             }
         },
-        "/v1/auth/change-password": {
+        "/auth/change-password": {
             "put": {
                 "tags": [
                     "User"
                 ],
                 "summary": "User change password",
-                "operationId": "c7cc3283f0d5fbe8d3c8f19dbe00e94e",
+                "operationId": "708fb57800bea71025825afa9b432553",
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -4376,13 +4376,13 @@
                 ]
             }
         },
-        "/v1/auth/forgot-password": {
+        "/auth/forgot-password": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "If the account exists, a password reset link has been sent.",
-                "operationId": "3d6d32165ad93256ca6f350f3aba0cad",
+                "operationId": "3fa909bd1644377d7ebba46717f93f4c",
                 "requestBody": {
                     "required": false,
                     "content": {
@@ -4412,13 +4412,13 @@
                 ]
             }
         },
-        "/v1/auth/reset-password": {
+        "/auth/reset-password": {
             "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Password reset successfully. Please log in again.",
-                "operationId": "e49c3833abcf32aecac15194d2d82e03",
+                "operationId": "b3f72751f247808edd4f07ef5e9dba97",
                 "requestBody": {
                     "required": false,
                     "content": {

@@ -10,7 +10,7 @@ use OpenApi\Attributes as OA;
     description: 'Laravel FHIR R4 Healthcare API'
 )]
 #[OA\Server(
-    url: '/api',
+    url: '/api/v1',
     description: 'FHIR R4 API'
 )]
 #[OA\SecurityScheme(
