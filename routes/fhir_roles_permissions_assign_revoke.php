@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\Fhir\R4\FhirPractitionerPatientController;
 use App\Http\Middleware\EnsureAccountIsActive;
 
-Route::prefix('fhir/r4')
+Route::prefix('v1/fhir/r4')
     ->middleware(['auth:sanctum', EnsureAccountIsActive::class])
     ->group(function () {
 

@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Api\Fhir\R4;
 
 use App\Http\Controllers\Controller;
 use App\Models\FhirObservation;
+use App\Services\Fhir\R4\FhirPractitionerPatientService;
 use App\Services\Fhir\R4\ObservationService;
 use App\Support\Fhir\FhirResponse;
-use Illuminate\Http\Request;
-use OpenApi\Attributes as OA;
 use Illuminate\Database\Eloquent\Builder;
-use App\Services\Fhir\R4\FhirPractitionerPatientService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use OpenApi\Attributes as OA;
 
 class ObservationController extends Controller
 {
@@ -21,7 +22,6 @@ class ObservationController extends Controller
     /**
      * Search Observations.
      */
-
     #[OA\Get(
         path: '/fhir/r4/observation',
         operationId: 'searchObservations',
@@ -101,7 +101,11 @@ class ObservationController extends Controller
                 in: 'query',
                 required: false,
                 description: 'Custom zero-based pagination offset.',
-                schema: new OA\Schema(type: 'integer', default: 0, minimum: 0)
+                schema: new OA\Schema(
+                    type: 'integer',
+                    default: 0,
+                    minimum: 0
+                )
             )
         ],
         responses: [
@@ -135,31 +139,62 @@ class ObservationController extends Controller
             )
         ]
     )]
-    /**
-     * Search Observations using database-level filtering and pagination.
-     */
     public function index(Request $request)
     {
         $this->authorize('viewAny', FhirObservation::class);
 
-        $practitioner = $this->assignments->practitionerFor(
-            $request->user()
+        $user = $request->user();
+
+        $query = FhirObservation::query();
+
+        /*
+         * Access rules:
+         * - Admin and super-admin: all Observations.
+         * - Doctor and nurse: all Observations.
+         * - Other linked practitioners: assigned patients only.
+         */
+
+        $isAdmin = $user->hasAnyRole([
+            'admin',
+            'super-admin',
+        ]);
+
+        $isDoctorOrNurse = $user->hasAnyRole([
+            'doctor',
+            'nurse',
+        ]);
+
+        if (!$isAdmin && !$isDoctorOrNurse) {
+            $practitioner = $user->practitioner;
+
+            if (!$practitioner) {
+                return FhirResponse::forbidden();
+            }
+
+            $patientIds = $this->assignments
+                ->assignedPatientFhirIds($practitioner);
+
+            $references = array_map(
+                fn ($id) => 'Patient/' . $id,
+                $patientIds
+            );
+
+            $query->whereIn(
+                'resource->subject->reference',
+                $references
+            );
+        }
+
+        // Pagination.
+        $count = max(
+            1,
+            min((int) $request->query('_count', 20), 100)
         );
 
-        $patientIds = $this->assignments->assignedPatientFhirIds(
-            $practitioner
+        $offset = max(
+            0,
+            (int) $request->query('_offset', 0)
         );
-
-        $references = array_map(
-            fn ($id) => 'Patient/' . $id,
-            $patientIds
-        );
-
-        $query = FhirObservation::query()
-            ->whereIn('resource->subject->reference', $references);
-
-        $count = max(1, min((int) $request->query('_count', 20), 100));
-        $offset = max(0, (int) $request->query('_offset', 0));
 
         // FHIR logical ID.
         if ($id = $request->query('_id')) {
@@ -168,12 +203,19 @@ class ObservationController extends Controller
 
         // Observation status.
         if ($status = $request->query('status')) {
-            $query->where('resource->status', $status);
+            $query->where(
+                'resource->status',
+                $status
+            );
         }
 
-        // Patient search: Patient/123 or 123.
+        // Patient search: Patient/{id} or {id}.
         if ($patient = $request->query('patient')) {
-            $patientId = preg_replace('/^Patient\//', '', $patient);
+            $patientId = preg_replace(
+                '/^Patient\//',
+                '',
+                $patient
+            );
 
             $query->where(
                 'resource->subject->reference',
@@ -181,7 +223,7 @@ class ObservationController extends Controller
             );
         }
 
-        // Subject search: accepts a FHIR reference.
+        // Subject search.
         if ($subject = $request->query('subject')) {
             $query->where(
                 'resource->subject->reference',
@@ -211,7 +253,7 @@ class ObservationController extends Controller
         // Count matching records before pagination.
         $total = (clone $query)->count();
 
-        // Fetch only the requested page.
+        // Retrieve requested page.
         $observations = $query
             ->orderBy('created_at')
             ->orderBy('id')
@@ -223,7 +265,9 @@ class ObservationController extends Controller
 
         $queryParameters = $request->query();
 
-        $selfUrl = $baseUrl . '?' . http_build_query($queryParameters);
+        $selfUrl = $baseUrl . '?' . http_build_query(
+            $queryParameters
+        );
 
         $links = [
             [
@@ -232,45 +276,61 @@ class ObservationController extends Controller
             ],
         ];
 
+        // Next page.
         if ($offset + $count < $total) {
-            $nextParameters = array_merge($queryParameters, [
-                '_offset' => $offset + $count,
-                '_count' => $count,
-            ]);
+            $nextParameters = array_merge(
+                $queryParameters,
+                [
+                    '_offset' => $offset + $count,
+                    '_count' => $count,
+                ]
+            );
 
             $links[] = [
                 'relation' => 'next',
-                'url' => $baseUrl . '?' . http_build_query($nextParameters),
+                'url' => $baseUrl . '?' . http_build_query(
+                    $nextParameters
+                ),
             ];
         }
 
+        // Previous page.
         if ($offset > 0) {
-            $previousParameters = array_merge($queryParameters, [
-                '_offset' => max(0, $offset - $count),
-                '_count' => $count,
-            ]);
+            $previousParameters = array_merge(
+                $queryParameters,
+                [
+                    '_offset' => max(0, $offset - $count),
+                    '_count' => $count,
+                ]
+            );
 
             $links[] = [
                 'relation' => 'previous',
-                'url' => $baseUrl . '?' . http_build_query($previousParameters),
+                'url' => $baseUrl . '?' . http_build_query(
+                    $previousParameters
+                ),
             ];
         }
 
-        $entries = $observations->map(function ($observation) {
-            return [
-                'fullUrl' => url(
-                    '/api/fhir/R4/Observation/' . $observation->fhir_id
-                ),
-                'resource' => $observation->resource,
-                'search' => [
-                    'mode' => 'match',
-                ],
-            ];
-        })->all();
+        // Build FHIR Bundle entries.
+        $entries = $observations->map(
+            function ($observation) {
+                return [
+                    'fullUrl' => url(
+                        '/api/fhir/R4/Observation/' .
+                        $observation->fhir_id
+                    ),
+                    'resource' => $observation->resource,
+                    'search' => [
+                        'mode' => 'match',
+                    ],
+                ];
+            }
+        )->all();
 
         $bundle = [
             'resourceType' => 'Bundle',
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'id' => (string) Str::uuid(),
             'type' => 'searchset',
             'total' => $total,
             'link' => $links,
@@ -284,11 +344,8 @@ class ObservationController extends Controller
      * Apply a FHIR token search to a JSON coding collection.
      *
      * Supports:
-     *   code
-     *   system|code
-     *
-     * For category searches, the coding collection is nested inside
-     * the category CodeableConcept array.
+     * - code
+     * - system|code
      */
     protected function applyTokenSearch(
         Builder $query,
@@ -327,7 +384,6 @@ class ObservationController extends Controller
     /**
      * Create an Observation.
      */
-
     #[OA\Post(
         path: '/fhir/r4/observation',
         operationId: 'createObservation',
@@ -401,20 +457,20 @@ class ObservationController extends Controller
         $patient = $this->assignments->patientFromReference(
             data_get($request->all(), 'subject.reference')
         );
-    
+
         if (!$patient) {
             return FhirResponse::validationErrors([
                 'subject.reference' => [
-                    'A valid Patient reference is required.'
+                    'A valid Patient reference is required.',
                 ],
             ]);
         }
-    
+
         $this->authorize(
             'create',
             [FhirObservation::class, $patient]
         );
-    
+
         $observation = $this->service->create(
             $request->all()
         );
@@ -424,10 +480,14 @@ class ObservationController extends Controller
             201,
             [
                 'Location' => url(
-                    '/api/fhir/r4/observation/' . $observation->fhir_id
+                    '/api/fhir/r4/observation/' .
+                    $observation->fhir_id
                 ),
-                'ETag' => 'W/"' . $observation->version_id . '"',
-                'Last-Modified' => $observation->updated_at->toRfc7231String(),
+                'ETag' => 'W/"' .
+                    $observation->version_id . '"',
+                'Last-Modified' => $observation
+                    ->updated_at
+                    ->toRfc7231String(),
             ]
         );
     }
@@ -448,7 +508,10 @@ class ObservationController extends Controller
                 in: 'path',
                 required: true,
                 description: 'FHIR logical ID of the Observation.',
-                schema: new OA\Schema(type: 'string', maxLength: 64)
+                schema: new OA\Schema(
+                    type: 'string',
+                    maxLength: 64
+                )
             )
         ],
         responses: [
@@ -511,8 +574,11 @@ class ObservationController extends Controller
             $observation->resource,
             200,
             [
-                'ETag' => 'W/"' . $observation->version_id . '"',
-                'Last-Modified' => $observation->updated_at->toRfc7231String(),
+                'ETag' => 'W/"' .
+                    $observation->version_id . '"',
+                'Last-Modified' => $observation
+                    ->updated_at
+                    ->toRfc7231String(),
             ]
         );
     }
@@ -520,7 +586,6 @@ class ObservationController extends Controller
     /**
      * Replace an Observation.
      */
-
     #[OA\Put(
         path: '/fhir/r4/observation/{id}',
         operationId: 'updateObservation',
@@ -534,7 +599,10 @@ class ObservationController extends Controller
                 in: 'path',
                 required: true,
                 description: 'FHIR logical ID of the Observation.',
-                schema: new OA\Schema(type: 'string', maxLength: 64)
+                schema: new OA\Schema(
+                    type: 'string',
+                    maxLength: 64
+                )
             )
         ],
         requestBody: new OA\RequestBody(
@@ -624,11 +692,18 @@ class ObservationController extends Controller
             $newReference
         );
 
-        if (!$oldPatient || !$newPatient ||
-            $oldPatient->id !== $newPatient->id) {
+        /*
+         * An Observation must remain associated with
+         * the same Patient when it is updated.
+         */
+        if (
+            !$oldPatient ||
+            !$newPatient ||
+            $oldPatient->id !== $newPatient->id
+        ) {
             return FhirResponse::validationErrors([
                 'subject.reference' => [
-                    'An Observation cannot be moved to another Patient.'
+                    'An Observation cannot be moved to another Patient.',
                 ],
             ]);
         }
@@ -647,8 +722,11 @@ class ObservationController extends Controller
             $observation->resource,
             200,
             [
-                'ETag' => 'W/"' . $observation->version_id . '"',
-                'Last-Modified' => $observation->updated_at->toRfc7231String(),
+                'ETag' => 'W/"' .
+                    $observation->version_id . '"',
+                'Last-Modified' => $observation
+                    ->updated_at
+                    ->toRfc7231String(),
             ]
         );
     }
@@ -656,58 +734,60 @@ class ObservationController extends Controller
     /**
      * Delete an Observation.
      */
-
-#[OA\Delete(
-    path: '/fhir/r4/observation/{id}',
-    operationId: 'deleteObservation',
-    tags: ['FHIR - Observation'],
-    summary: 'Delete an Observation',
-    description: 'Soft-deletes an Observation resource.',
-    security: [['BearerAuth' => []]],
-    parameters: [
-        new OA\Parameter(
-            name: 'id',
-            in: 'path',
-            required: true,
-            description: 'FHIR logical ID of the Observation.',
-            schema: new OA\Schema(type: 'string', maxLength: 64)
-        )
-    ],
-    responses: [
-        new OA\Response(
-            response: 204,
-            description: 'Observation successfully deleted.'
-        ),
-        new OA\Response(
-            response: 401,
-            description: 'Authentication required.',
-            content: new OA\JsonContent(
-                ref: '#/components/schemas/OperationOutcome'
+    #[OA\Delete(
+        path: '/fhir/r4/observation/{id}',
+        operationId: 'deleteObservation',
+        tags: ['FHIR - Observation'],
+        summary: 'Delete an Observation',
+        description: 'Soft-deletes an Observation resource.',
+        security: [['BearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'FHIR logical ID of the Observation.',
+                schema: new OA\Schema(
+                    type: 'string',
+                    maxLength: 64
+                )
             )
-        ),
-        new OA\Response(
-            response: 403,
-            description: 'Access forbidden.',
-            content: new OA\JsonContent(
-                ref: '#/components/schemas/OperationOutcome'
+        ],
+        responses: [
+            new OA\Response(
+                response: 204,
+                description: 'Observation successfully deleted.'
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Authentication required.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/OperationOutcome'
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'Access forbidden.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/OperationOutcome'
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'Observation not found.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/OperationOutcome'
+                )
+            ),
+            new OA\Response(
+                response: 500,
+                description: 'Unexpected server error.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/OperationOutcome'
+                )
             )
-        ),
-        new OA\Response(
-            response: 404,
-            description: 'Observation not found.',
-            content: new OA\JsonContent(
-                ref: '#/components/schemas/OperationOutcome'
-            )
-        ),
-        new OA\Response(
-            response: 500,
-            description: 'Unexpected server error.',
-            content: new OA\JsonContent(
-                ref: '#/components/schemas/OperationOutcome'
-            )
-        )
-    ]
-)]
+        ]
+    )]
     public function destroy(string $id)
     {
         $observation = $this->service->find($id);
@@ -717,72 +797,5 @@ class ObservationController extends Controller
         $this->service->delete($id);
 
         return response()->noContent();
-    }
-
-    /**
-     * Match a FHIR Reference.
-     *
-     * Accepts:
-     * Patient/123
-     * 123
-     */
-    protected function matchesReference(
-        ?string $storedReference,
-        string $searchReference,
-        ?string $resourceType = null
-    ): bool {
-        if (!$storedReference) {
-            return false;
-        }
-
-        $storedReference = trim($storedReference);
-        $searchReference = trim($searchReference);
-
-        if ($resourceType && !str_contains($searchReference, '/')) {
-            $searchReference = $resourceType . '/' . $searchReference;
-        }
-
-        if (!str_contains($storedReference, '/') && $resourceType) {
-            $storedReference = $resourceType . '/' . $storedReference;
-        }
-
-        return $storedReference === $searchReference;
-    }
-
-    /**
-     * Match a FHIR token search against a CodeableConcept.
-     *
-     * Supports:
-     * code
-     * system|code
-     */
-    protected function matchesCodeableConcept(
-        array $concept,
-        string $search
-    ): bool {
-        [$system, $code] = array_pad(
-            explode('|', $search, 2),
-            2,
-            null
-        );
-
-        $codings = $concept['coding'] ?? [];
-
-        foreach ($codings as $coding) {
-            if ($code === null) {
-                if (($coding['code'] ?? null) === $system) {
-                    return true;
-                }
-            } else {
-                if (
-                    ($coding['code'] ?? null) === $code &&
-                    ($coding['system'] ?? null) === $system
-                ) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 }

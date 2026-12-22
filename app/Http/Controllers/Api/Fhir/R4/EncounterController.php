@@ -72,15 +72,24 @@ class EncounterController extends Controller
         $query = FhirEncounter::query()->with('patient');
 
         // Admins can search all Encounters.
-        // Practitioners can only search Encounters belonging
-        // to Patients actively assigned to them.
-        if (!$user->hasRole('admin')) {
-            $practitioner = $user->practitioner;
+        // Practitioners can also search Encounters.
+        $isAdmin = $user->hasAnyRole([
+            'admin',
+            'super-admin',
+        ]);
+        
+        $isDoctorOrNurse = $user->hasAnyRole([
+            'doctor',
+            'nurse',
+        ]);
 
+        if (!$isAdmin && !$isDoctorOrNurse) {
+            $practitioner = $user->practitioner;
+        
             if (!$practitioner) {
                 return FhirResponse::forbidden();
             }
-
+        
             $query->whereHas(
                 'patient.activePractitioners',
                 function ($builder) use ($practitioner) {

@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Fhir\R4\ConditionController;
 use App\Http\Middleware\EnsureAccountIsActive;
 
-Route::prefix('fhir/r4')
+Route::prefix('v1/fhir/r4')
     ->middleware(['auth:sanctum', EnsureAccountIsActive::class])
     ->group(function () {
     

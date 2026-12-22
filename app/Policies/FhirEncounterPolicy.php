@@ -15,11 +15,9 @@ class FhirEncounterPolicy
 
     public function viewAny(User $user): bool
     {
-        if ($this->isAdmin($user)) {
-            return true;
-        }
-
-        return $user->practitioner !== null;
+        return $this->isAdmin($user)
+            || $this->isDoctorOrNurse($user)
+            || $user->practitioner !== null;
     }
 
     public function view(
@@ -67,6 +65,10 @@ class FhirEncounterPolicy
             return true;
         }
 
+        if ($this->isDoctorOrNurse($user)) {
+            return true;
+        }
+
         $practitioner = $user->practitioner;
 
         if (!$practitioner) {
@@ -79,8 +81,19 @@ class FhirEncounterPolicy
         );
     }
 
+    protected function isDoctorOrNurse(User $user): bool
+    {
+        return $user->hasAnyRole([
+            'doctor',
+            'nurse',
+        ]);
+    }
+
     protected function isAdmin(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasAnyRole([
+            'admin',
+            'super-admin',
+        ]);
     }
 }
