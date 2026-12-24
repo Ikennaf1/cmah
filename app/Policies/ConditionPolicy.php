@@ -14,79 +14,65 @@ class ConditionPolicy
     ) {}
 
     /**
-     * Determine whether the user can view any Conditions.
+     * Determine whether the user can view Conditions.
      */
     public function viewAny(User $user): bool
     {
-        if ($user->hasRole('admin')) {
-            return true;
-        }
-
-        return $user->practitioner()->exists();
+        return $this->isAdmin($user)
+            || $this->isDoctorOrNurse($user)
+            || $user->practitioner()->exists();
     }
 
     /**
      * Determine whether the user can view a Condition.
      */
-    public function view(
-        User $user,
-        FhirCondition $condition
-    ): bool {
-        return $this->canAccessPatient(
-            $user,
-            $condition->patient
-        );
+    public function view(User $user, FhirCondition $condition): bool
+    {
+        return $this->canAccessPatient($user, $condition->patient);
     }
 
     /**
      * Determine whether the user can create a Condition.
      */
-    public function create(
-        User $user,
-        FhirPatient $patient
-    ): bool {
+    public function create(User $user, FhirPatient $patient): bool
+    {
         return $this->canAccessPatient($user, $patient);
     }
 
     /**
      * Determine whether the user can update a Condition.
      */
-    public function update(
-        User $user,
-        FhirCondition $condition
-    ): bool {
-        return $this->canAccessPatient(
-            $user,
-            $condition->patient
-        );
+    public function update(User $user, FhirCondition $condition): bool
+    {
+        return $this->canAccessPatient($user, $condition->patient);
     }
 
     /**
      * Determine whether the user can delete a Condition.
      */
-    public function delete(
-        User $user,
-        FhirCondition $condition
-    ): bool {
-        return $this->canAccessPatient(
-            $user,
-            $condition->patient
-        );
+    public function delete(User $user, FhirCondition $condition): bool
+    {
+        return $this->canAccessPatient($user, $condition->patient);
     }
 
     /**
-     * Check whether the user can access a Patient's Conditions.
+     * Determine whether the user can access a Patient's Conditions.
      */
     protected function canAccessPatient(
         User $user,
         FhirPatient $patient
     ): bool {
-        // Admins can access Conditions for every Patient.
-        if ($user->hasRole('admin')) {
+        // Administrators have unrestricted access.
+        if ($this->isAdmin($user)) {
             return true;
         }
 
-        // Practitioners must have an active Patient assignment.
+        // Doctors and nurses have unrestricted access.
+        if ($this->isDoctorOrNurse($user)) {
+            return true;
+        }
+
+        // Other practitioners must have an active Patient assignment.
         $practitioner = $user->practitioner;
 
         if (! $practitioner) {
@@ -97,5 +83,15 @@ class ConditionPolicy
             $practitioner,
             $patient
         );
+    }
+
+    protected function isDoctorOrNurse(User $user): bool
+    {
+        return $user->hasAnyRole(['doctor', 'nurse']);
+    }
+
+    protected function isAdmin(User $user): bool
+    {
+        return $user->hasAnyRole(['admin', 'super-admin']);
     }
 }

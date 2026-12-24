@@ -28,6 +28,125 @@ class MedicationRequestController extends Controller
     ) {}
 
 
+    /**
+     * Search MedicationRequests.
+     *
+     * GET /MedicationRequest?subject=Patient/{id}
+     */
+    public function index(Request $request)
+    {
+        Gate::authorize('viewAny', FhirMedicationRequest::class);
+
+        // A patient subject is required for this search.
+        $subjectReference = $request->query('subject');
+
+        $patientId = $this->extractReferenceId(
+            $subjectReference,
+            'Patient'
+        );
+
+        if (!$patientId) {
+            return FhirResponse::validationErrors([
+                'subject' => [
+                    'A valid Patient reference is required. Expected format: Patient/{id}.'
+                ],
+            ]);
+        }
+
+        // Resolve the Patient using its FHIR logical ID.
+        $patient = FhirPatient::query()
+            ->where('fhir_id', $patientId)
+            ->first();
+
+        if (!$patient) {
+            return FhirResponse::notFound(
+                'Patient',
+                $patientId
+            );
+        }
+
+        // Doctors and nurses with permission to view MedicationRequests
+        // can access the selected patient's records without an assignment check.
+        $query = FhirMedicationRequest::query()
+            ->where('patient_id', $patient->id);
+
+        // Pagination.
+        $count = min(
+            max((int) $request->query('_count', 20), 1),
+            100
+        );
+
+        $page = max(
+            (int) $request->query('_page', 1),
+            1
+        );
+
+        $total = (clone $query)->count();
+
+        $medicationRequests = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->skip(($page - 1) * $count)
+            ->take($count)
+            ->get();
+
+        // Construct FHIR search Bundle entries.
+        $entries = [];
+
+        foreach ($medicationRequests as $medicationRequest) {
+            $resourceUrl = url(
+                "/api/v1/fhir/r4/medication-request/{$medicationRequest->fhir_id}"
+            );
+
+            $entries[] = [
+                'fullUrl' => $resourceUrl,
+                'resource' => $medicationRequest->resource,
+                'search' => [
+                    'mode' => 'match',
+                ],
+            ];
+        }
+
+        $bundle = [
+            'resourceType' => 'Bundle',
+            'type' => 'searchset',
+            'total' => $total,
+            'link' => [
+                [
+                    'relation' => 'self',
+                    'url' => $request->fullUrl(),
+                ],
+            ],
+            'entry' => $entries,
+        ];
+
+        // Previous page.
+        if ($page > 1) {
+            $queryParams = $request->query();
+            $queryParams['_page'] = $page - 1;
+
+            $bundle['link'][] = [
+                'relation' => 'previous',
+                'url' => $request->url()
+                    . '?' . http_build_query($queryParams),
+            ];
+        }
+
+        // Next page.
+        if (($page * $count) < $total) {
+            $queryParams = $request->query();
+            $queryParams['_page'] = $page + 1;
+
+            $bundle['link'][] = [
+                'relation' => 'next',
+                'url' => $request->url()
+                    . '?' . http_build_query($queryParams),
+            ];
+        }
+
+        return FhirResponse::resource($bundle);
+    }
+
 
     #[OA\Post(
         path: '/fhir/r4/medication-request',
@@ -211,7 +330,7 @@ class MedicationRequestController extends Controller
             201,
             [
                 'Location' => url(
-                    "/api/fhir/R4/MedicationRequest/{$medicationRequest->fhir_id}/_history/1"
+                    "/api/fhir/r4/medication-request/{$medicationRequest->fhir_id}/_history/1"
                 ),
                 'ETag' => 'W/"1"',
                 'Last-Modified' => $medicationRequest->updated_at
@@ -949,7 +1068,7 @@ class MedicationRequestController extends Controller
                 'ETag' => 'W/"' . $version->version_id . '"',
                 'Last-Modified' => $version->created_at->toRfc7231String(),
                 'Content-Location' => url(
-                    "/api/fhir/R4/MedicationRequest/{$id}/_history/{$version->version_id}"
+                    "/api/fhir/r4/medication-request/{$id}/_history/{$version->version_id}"
                 ),
             ]
         );

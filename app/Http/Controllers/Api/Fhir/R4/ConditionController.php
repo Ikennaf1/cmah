@@ -141,17 +141,21 @@ class ConditionController extends Controller
 
         $user = $request->user();
 
-        // Admins and Super Admins can see all Conditions.
-        if (
-            ! $user->hasRole('admin') &&
-            ! $user->hasRole('super-admin')
-        ) {
+        // Admins, Super Admins, Doctors and Nurses can see all Conditions.
+        if (! $user->hasAnyRole([
+            'admin',
+            'super-admin',
+            'doctor',
+            'nurse',
+        ])) {
             $practitioner = $user->practitioner;
 
             if (! $practitioner) {
                 return FhirResponse::forbidden();
             }
 
+            // Other practitioners can only see Conditions
+            // belonging to their actively assigned Patients.
             $query->whereHas(
                 'patient.activePractitioners',
                 function ($q) use ($practitioner) {
@@ -1080,10 +1084,12 @@ class ConditionController extends Controller
 
         // Practitioners can only access history belonging to
         // Patients currently assigned to them.
-        if (
-            ! $user->hasRole('admin') &&
-            ! $user->hasRole('super-admin')
-        ) {
+        if (! $user->hasAnyRole([
+            'admin',
+            'super-admin',
+            'doctor',
+            'nurse',
+        ])) {
             $practitioner = $user->practitioner;
 
             if (! $practitioner) {

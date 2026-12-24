@@ -19,11 +19,12 @@ class MedicationRequestPolicy
      */
     public function viewAny(User $user): bool
     {
-        if ($this->isAdmin($user)) {
-            return true;
-        }
-
-        return $user->practitioner !== null;
+        return $user->hasAnyRole([
+            'admin',
+            'super-admin',
+            'doctor',
+            'nurse',
+        ]);
     }
 
     /**
@@ -33,14 +34,7 @@ class MedicationRequestPolicy
         User $user,
         FhirMedicationRequest $medicationRequest
     ): bool {
-        if ($this->isAdmin($user)) {
-            return true;
-        }
-
-        return $this->canAccessMedicationRequest(
-            $user,
-            $medicationRequest
-        );
+        return $this->canViewMedicationRequests($user);
     }
 
     /**
@@ -61,8 +55,6 @@ class MedicationRequestPolicy
             return false;
         }
 
-        // A practitioner cannot create a request on behalf of another
-        // practitioner.
         if (
             $practitioner &&
             $practitioner->id !== $userPractitioner->id
@@ -124,7 +116,10 @@ class MedicationRequestPolicy
             return false;
         }
 
-        if ($medicationRequest->practitioner_id !== $practitioner->id) {
+        if (
+            $medicationRequest->practitioner_id !==
+            $practitioner->id
+        ) {
             return false;
         }
 
@@ -132,6 +127,19 @@ class MedicationRequestPolicy
             $practitioner,
             $medicationRequest->patient
         );
+    }
+
+    /**
+     * Determine whether the user can view MedicationRequests.
+     */
+    protected function canViewMedicationRequests(User $user): bool
+    {
+        return $user->hasAnyRole([
+            'admin',
+            'super-admin',
+            'doctor',
+            'nurse',
+        ]);
     }
 
     /**
